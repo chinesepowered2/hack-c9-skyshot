@@ -77,7 +77,14 @@ describe('memory board store', () => {
   it('supports CRUD, daily filtering, rank counting and meta', async () => {
     const store = createMemoryStore(true);
     expect(store.persists).toBe(true);
-    expect(await store.getMeta()).toEqual({ eventName: DEFAULT_EVENT_NAME, pinHash: null });
+    expect(await store.getMeta()).toEqual({
+      eventName: DEFAULT_EVENT_NAME,
+      pinHash: null,
+      pinSalt: null,
+      soundMuted: false,
+      reducedMotion: false,
+      sessionsPlayed: 0,
+    });
 
     const first = await store.addScore(makeEntry({ initials: 'ONE', score: 300, ts: 1000 }));
     const second = await store.addScore(
@@ -106,9 +113,23 @@ describe('memory board store', () => {
     expect((await store.topAllTime(10)).map((record) => record.initials)).toEqual(['THR']);
 
     await store.setMeta({ eventName: 'Cloud9 Night', pinHash: 'abcd' });
-    expect(await store.getMeta()).toEqual({ eventName: 'Cloud9 Night', pinHash: 'abcd' });
+    expect(await store.getMeta()).toEqual({
+      eventName: 'Cloud9 Night',
+      pinHash: 'abcd',
+      pinSalt: null,
+      soundMuted: false,
+      reducedMotion: false,
+      sessionsPlayed: 0,
+    });
     await store.setMeta({ pinHash: null });
-    expect(await store.getMeta()).toEqual({ eventName: 'Cloud9 Night', pinHash: null });
+    expect(await store.getMeta()).toEqual({
+      eventName: 'Cloud9 Night',
+      pinHash: null,
+      pinSalt: null,
+      soundMuted: false,
+      reducedMotion: false,
+      sessionsPlayed: 0,
+    });
     expect(second.initials).toBe('TWO');
   });
 });
@@ -150,9 +171,50 @@ describe('indexeddb board store', () => {
     await store.removeScore(second.id);
     expect(await store.exportAll()).toEqual([]);
 
-    expect(await store.getMeta()).toEqual({ eventName: DEFAULT_EVENT_NAME, pinHash: null });
+    expect(await store.getMeta()).toEqual({
+      eventName: DEFAULT_EVENT_NAME,
+      pinHash: null,
+      pinSalt: null,
+      soundMuted: false,
+      reducedMotion: false,
+      sessionsPlayed: 0,
+    });
     await store.setMeta({ eventName: 'Booth Night', pinHash: 'hash' });
-    expect(await store.getMeta()).toEqual({ eventName: 'Booth Night', pinHash: 'hash' });
+    expect(await store.getMeta()).toEqual({
+      eventName: 'Booth Night',
+      pinHash: 'hash',
+      pinSalt: null,
+      soundMuted: false,
+      reducedMotion: false,
+      sessionsPlayed: 0,
+    });
+  });
+
+  it('persists operator settings, PIN salt and session counter', async () => {
+    await store.setMeta({
+      pinHash: 'abc123',
+      pinSalt: 'salt456',
+      soundMuted: true,
+      reducedMotion: true,
+      sessionsPlayed: 7,
+    });
+    expect(await store.getMeta()).toEqual({
+      eventName: 'Booth Night',
+      pinHash: 'abc123',
+      pinSalt: 'salt456',
+      soundMuted: true,
+      reducedMotion: true,
+      sessionsPlayed: 7,
+    });
+    await store.setMeta({ pinHash: null, pinSalt: null, sessionsPlayed: -3 });
+    expect(await store.getMeta()).toEqual({
+      eventName: 'Booth Night',
+      pinHash: null,
+      pinSalt: null,
+      soundMuted: true,
+      reducedMotion: true,
+      sessionsPlayed: 0,
+    });
   });
 
   it('sorts ties by earlier timestamp and keeps limits', async () => {

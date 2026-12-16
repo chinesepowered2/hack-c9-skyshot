@@ -4,6 +4,7 @@ import { openBoardChannel } from './board/protocol';
 import { createLazyBoardStore } from './board/store';
 import { createAudioEngine } from './engine/audio';
 import type { SkyShotDebug } from './engine/devtools';
+import { setReducedMotion } from './engine/motion';
 import { attachDebugTools } from './engine/devtools';
 import { createCanvasView } from './engine/canvas';
 import { attachInput } from './engine/input';
@@ -20,6 +21,8 @@ import { createDrillScene } from './scenes/drill';
 import { createInitialsScene } from './scenes/initials';
 import { createIntroScene } from './scenes/intro';
 import { createResultsScene } from './scenes/results';
+import { mountOperatorPanel } from './operator/panel';
+import { createSettingsBus, DEFAULT_SETTINGS, settingsFromMeta } from './operator/settings';
 
 const LONG_BLUR_MS = 30_000;
 const RECOVERY_THROTTLE_MS = 500;
@@ -31,6 +34,7 @@ if (!(canvas instanceof HTMLCanvasElement)) {
 }
 const sceneLabel = document.getElementById('scene-label');
 const boardLink = document.getElementById('board-link');
+const fullscreenButton = document.getElementById('fullscreen-button');
 
 const view = createCanvasView(canvas);
 const audio = createAudioEngine();
@@ -48,11 +52,26 @@ const timeScale = parseTimeScale(window.location.search, import.meta.env.DEV);
 
 const boardStore = createLazyBoardStore();
 const scoreListeners = new Set<() => void>();
-const boardChannel = openBoardChannel(() => {
+function notifyScoreListeners(): void {
   for (const listener of [...scoreListeners]) {
     listener();
   }
+}
+const boardChannel = openBoardChannel(() => {
+  notifyScoreListeners();
 });
+const settingsBus = createSettingsBus(DEFAULT_SETTINGS);
+settingsBus.subscribe((settings) => {
+  audio.setMuted(settings.soundMuted);
+  setReducedMotion(settings.reducedMotion);
+  document.documentElement.classList.toggle('reduced-motion', settings.reducedMotion);
+});
+void boardStore
+  .getMeta()
+  .then((meta) => {
+    settingsBus.set(settingsFromMeta(meta));
+  })
+  .catch(() => undefined);
 const scoreSink = createBoardScoreSink({ store: boardStore, channel: boardChannel });
 const attract = createAttractScene(view.context, {
   loadTodayTop: async (limit) => {
@@ -84,12 +103,21 @@ const machine = new SceneMachine({
     initials.scene,
   ],
   seedProvider,
-  onTransition: (_from, to) => {
+  onTransition: (from, to) => {
     if (sceneLabel !== null) {
       sceneLabel.textContent = to;
     }
     if (boardLink instanceof HTMLElement) {
       boardLink.hidden = to !== 'attract';
+    }
+    if (fullscreenButton instanceof HTMLElement) {
+      fullscreenButton.hidden = to !== 'attract';
+    }
+    if (to === 'results' && from !== 'results') {
+      void boardStore
+        .getMeta()
+        .then((meta) => boardStore.setMeta({ sessionsPlayed: meta.sessionsPlayed + 1 }))
+        .catch(() => undefined);
     }
   },
 });
@@ -109,6 +137,32 @@ const loop = new GameLoop({
       machine.render(view.context, alpha);
     },
   },
+});
+
+function requestFullscreenSafe(): void {
+  if (document.fullscreenElement !== null) {
+    return;
+  }
+  try {
+    void document.documentElement.requestFullscreen().catch(() => undefined);
+  } catch {
+    // Fullscreen is unavailable; the F11 hint still works.
+  }
+}
+
+if (fullscreenButton instanceof HTMLElement) {
+  fullscreenButton.addEventListener('click', requestFullscreenSafe);
+}
+
+window.addEventListener('contextmenu', (event) => {
+  event.preventDefault();
+});
+document.addEventListener('selectstart', (event) => {
+  const target = event.target;
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+    return;
+  }
+  event.preventDefault();
 });
 
 attachInput({
@@ -214,6 +268,11 @@ const debug: SkyShotDebug = {
   resultsView: () => results.debugView(),
   initialsState: () => initials.debugView(),
   attractScores: () => attract.debugView().topScores,
+  debugError: (message) => {
+    window.setTimeout(() => {
+      throw new Error(message);
+    }, 0);
+  },
 };
 
 if (fixedSeed !== null || import.meta.env.DEV) {
@@ -228,4 +287,27 @@ if (fixedSeed !== null || import.meta.env.DEV) {
 
 attachDebugTools(debug);
 
+mountOperatorPanel({
+  store: boardStore,
+  channel: boardChannel,
+  settings: settingsBus,
+  onScoresChanged: notifyScoreListeners,
+  onOpen: () => {
+    if (machine.current() !== 'attract') {
+      machine.transition('attract');
+    }
+  },
+});
+
+function registerServiceWorker(): void {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) {
+    return;
+  }
+  const swUrl = new URL('sw.js', document.baseURI);
+  void navigator.serviceWorker.register(swUrl).catch((error: unknown) => {
+    console.warn('[sky-shot] service worker registration failed', error);
+  });
+}
+
+registerServiceWorker();
 loop.start();

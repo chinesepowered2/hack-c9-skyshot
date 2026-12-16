@@ -10,7 +10,9 @@ export interface BoardScore {
 
 export type BoardMessage =
   | { readonly type: 'score'; readonly entry: BoardScore }
-  | { readonly type: 'reset-today' };
+  | { readonly type: 'reset-today' }
+  | { readonly type: 'scores-changed' }
+  | { readonly type: 'event-name'; readonly name: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -38,6 +40,12 @@ export function parseBoardMessage(data: unknown): BoardMessage | null {
   }
   if (data.type === 'reset-today') {
     return { type: 'reset-today' };
+  }
+  if (data.type === 'scores-changed') {
+    return { type: 'scores-changed' };
+  }
+  if (data.type === 'event-name' && typeof data.name === 'string') {
+    return { type: 'event-name', name: data.name };
   }
   if (data.type === 'score' && isBoardScore(data.entry)) {
     return {

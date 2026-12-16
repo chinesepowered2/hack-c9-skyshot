@@ -23,6 +23,9 @@ window.addEventListener('storage', () => {
 window.addEventListener('contextmenu', (event) => {
   event.preventDefault();
 });
+window.addEventListener('selectstart', (event) => {
+  event.preventDefault();
+});
 window.addEventListener('pagehide', () => {
   controller.stop();
   channel.close();
@@ -42,3 +45,15 @@ function wakeCursor(): void {
 
 window.addEventListener('pointermove', wakeCursor);
 window.addEventListener('pointerdown', wakeCursor);
+
+function registerServiceWorker(): void {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) {
+    return;
+  }
+  const swUrl = new URL('../sw.js', document.baseURI);
+  void navigator.serviceWorker.register(swUrl).catch((error: unknown) => {
+    console.warn('[sky-shot] board service worker registration failed', error);
+  });
+}
+
+registerServiceWorker();

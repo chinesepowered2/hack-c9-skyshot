@@ -1,3 +1,4 @@
+import { isReducedMotion } from '../engine/motion';
 import type { Scene, SceneMachine } from '../engine/scenes';
 import { createRunState } from '../engine/scenes';
 import { createIdleTimer } from '../game/idle';
@@ -271,7 +272,7 @@ export function createInitialsScene(
       ctx.shadowBlur = 0;
 
       const shakeOffset =
-        shakeRemaining > 0
+        shakeRemaining > 0 && !isReducedMotion()
           ? Math.sin((SHAKE_DURATION_SECONDS - shakeRemaining) * 70) *
           width *
           0.012 *

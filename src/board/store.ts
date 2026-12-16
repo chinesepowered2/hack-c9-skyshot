@@ -22,6 +22,10 @@ export type NewScoreRecord = Omit<ScoreRecord, 'id'>;
 export interface BoardMeta {
   readonly eventName: string;
   readonly pinHash: string | null;
+  readonly pinSalt: string | null;
+  readonly soundMuted: boolean;
+  readonly reducedMotion: boolean;
+  readonly sessionsPlayed: number;
 }
 
 export interface BoardStore {
@@ -172,6 +176,10 @@ function createIndexedDbStore(database: IDBDatabase): BoardStore {
     const items: readonly unknown[] = Array.isArray(raw) ? raw : [];
     let eventName = DEFAULT_EVENT_NAME;
     let pinHash: string | null = null;
+    let pinSalt: string | null = null;
+    let soundMuted = false;
+    let reducedMotion = false;
+    let sessionsPlayed = 0;
     for (const item of items) {
       if (!isMetaRecord(item)) {
         continue;
@@ -180,9 +188,18 @@ function createIndexedDbStore(database: IDBDatabase): BoardStore {
         eventName = item.value;
       } else if (item.key === 'pinHash') {
         pinHash = item.value;
+      } else if (item.key === 'pinSalt') {
+        pinSalt = item.value;
+      } else if (item.key === 'soundMuted') {
+        soundMuted = item.value === '1';
+      } else if (item.key === 'reducedMotion') {
+        reducedMotion = item.value === '1';
+      } else if (item.key === 'sessionsPlayed') {
+        const parsed = Number.parseInt(item.value, 10);
+        sessionsPlayed = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
       }
     }
-    return { eventName, pinHash };
+    return { eventName, pinHash, pinSalt, soundMuted, reducedMotion, sessionsPlayed };
   }
 
   return {
@@ -254,6 +271,23 @@ function createIndexedDbStore(database: IDBDatabase): BoardStore {
           store.put({ key: 'pinHash', value: patch.pinHash });
         }
       }
+      if (patch.pinSalt !== undefined) {
+        if (patch.pinSalt === null) {
+          store.delete('pinSalt');
+        } else {
+          store.put({ key: 'pinSalt', value: patch.pinSalt });
+        }
+      }
+      if (patch.soundMuted !== undefined) {
+        store.put({ key: 'soundMuted', value: patch.soundMuted ? '1' : '0' });
+      }
+      if (patch.reducedMotion !== undefined) {
+        store.put({ key: 'reducedMotion', value: patch.reducedMotion ? '1' : '0' });
+      }
+      if (patch.sessionsPlayed !== undefined) {
+        const safeSessions = Math.max(0, Math.floor(patch.sessionsPlayed));
+        store.put({ key: 'sessionsPlayed', value: String(safeSessions) });
+      }
       await transactionDone(transaction);
     },
   };
@@ -262,7 +296,14 @@ function createIndexedDbStore(database: IDBDatabase): BoardStore {
 export function createMemoryStore(persists = false): BoardStore {
   let nextId = 1;
   const scores: ScoreRecord[] = [];
-  let meta: BoardMeta = { eventName: DEFAULT_EVENT_NAME, pinHash: null };
+  let meta: BoardMeta = {
+    eventName: DEFAULT_EVENT_NAME,
+    pinHash: null,
+    pinSalt: null,
+    soundMuted: false,
+    reducedMotion: false,
+    sessionsPlayed: 0,
+  };
 
   return {
     persists,
@@ -317,6 +358,13 @@ export function createMemoryStore(persists = false): BoardStore {
       meta = {
         eventName: patch.eventName ?? meta.eventName,
         pinHash: patch.pinHash === undefined ? meta.pinHash : patch.pinHash,
+        pinSalt: patch.pinSalt === undefined ? meta.pinSalt : patch.pinSalt,
+        soundMuted: patch.soundMuted ?? meta.soundMuted,
+        reducedMotion: patch.reducedMotion ?? meta.reducedMotion,
+        sessionsPlayed:
+          patch.sessionsPlayed === undefined
+            ? meta.sessionsPlayed
+            : Math.max(0, Math.floor(patch.sessionsPlayed)),
       };
       return Promise.resolve();
     },

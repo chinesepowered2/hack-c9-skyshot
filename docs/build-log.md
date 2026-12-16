@@ -2,6 +2,26 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Milestone 7: operator panel + offline PWA (Junie task 8)
+- Operator panel: 3 s corner hold opens (mid-run open safely aborts to attract), 4-digit PIN
+  stored as salted SHA-256 with constant-time compare, event name, per-entry delete, reset
+  today, CSV export with proper escaping, health stats (fps/p95/heap/sessions), sound and
+  reduced-motion toggles persisted in board meta. Reset and event-name changes broadcast to
+  the second screen.
+- Offline: hand-rolled public/sw.js, versioned by a Vite build plugin that hashes every dist
+  file into a precache manifest. Cache-first same-origin GETs, network-first navigations
+  with cached index/board fallbacks, old caches dropped on activate. Production-only
+  registration on both entries. Manifest + original generated PNG icons (scripts/icons.mjs).
+- Booth hardening: blur pause with long-blur reset, context-menu/selection guards, fullscreen
+  affordance, error boundary, reduced-motion disables shake. Kiosk flags launch-verified on
+  Chrome 159 (Edge documented, binary absent here).
+- Conductor wrote docs/booth-guide.md from the verified behavior: kiosk commands, second
+  screen setup, PIN/reset/export, day rollover, update flow, troubleshooting.
+- Verification: 136 unit + 11 e2e green (offline spec reloads game and board with networking
+  disabled and zero external requests), IDE 0 findings across all 29 changed files,
+  reformat no-op. eslint change is scoped: .mjs scripts get the same non-type-checked
+  treatment .js already had.
+
 ## 2026-12-16 Milestone 6: Beat-the-Pro live data (Junie task 10)
 - Build-time JSON import (resolveJsonModule) with a typed, null-safe per-bucket provider:
   Pro average (americas), Game Changers, Cloud9, Cloud9 GC. All figures render from

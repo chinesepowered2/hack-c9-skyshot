@@ -37,6 +37,7 @@ export interface SkyShotDebug {
   initialsState(): InitialsDebugView | null;
   attractScores(): readonly AttractScoreRow[];
   debugSubmit?(initials: string, score: number): Promise<SubmitResult>;
+  debugError?(message: string): void;
 }
 
 declare global {

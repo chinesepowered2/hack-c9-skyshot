@@ -1,0 +1,25 @@
+{
+  "name": "Sky Shot",
+  "short_name": "Sky Shot",
+  "description": "Cloud9 booth aim game: flick, reaction and track in one 60 second run.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#04122b",
+  "theme_color": "#04122b",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

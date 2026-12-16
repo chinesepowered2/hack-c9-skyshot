@@ -1,3 +1,4 @@
+import { isReducedMotion } from '../engine/motion';
 import type { Rng } from '../engine/rng';
 
 const TAU = Math.PI * 2;
@@ -301,14 +302,14 @@ export function createFx(): FxSystem {
     },
 
     shakeX() {
-      if (shakeAmount <= 0) {
+      if (shakeAmount <= 0 || isReducedMotion()) {
         return 0;
       }
       return Math.cos(shakeTime * 130) * shakeAmount;
     },
 
     shakeY() {
-      if (shakeAmount <= 0) {
+      if (shakeAmount <= 0 || isReducedMotion()) {
         return 0;
       }
       return Math.sin(shakeTime * 173) * shakeAmount;

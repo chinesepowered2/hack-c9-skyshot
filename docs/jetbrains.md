@@ -108,6 +108,12 @@ Milestone summaries are added here as the build progresses.
 - Junie ran WebStorm lint_files itself mid-task (clean). Conductor gate: 0 findings on the
   6 changed TS files, reformat pass 1 changed zero bytes (first task already IDE-canonical).
 
+### 2026-12-16 Milestone 7 (operator + PWA, Junie task 8)
+- Junie used WebStorm MCP mid-task (get_file_problems per new module, lint_files) and caught
+  a non-null assertion its own lint run flagged; fixed without touching rules. Conductor:
+  lint_files 0 findings on all 29 files (TS, CSS, HTML, sw.js, icons script), two-pass
+  reformat changed zero bytes.
+
 ## Inspections and formatting policy
 
 TypeScript is inspected with WebStorm (Rider's TS support is the same platform, but the
