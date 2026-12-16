@@ -47,7 +47,8 @@ smg (stinger, spectre), rifle (bulldog, guardian, phantom, vandal), sniper (mars
 operator), shotgun (bucky, judge), heavy (ares, odin), melee, ability (everything else).
 Reported per class: median, p25, p75, count, **instakill fraction** (duel time ≤ 1 ms, i.e. the
 kill shot is the only damage tick: one-tap headshots, operator body shots), and the median and
-quartiles over the non-instant duels. Both views ship because they say different true things:
+quartiles over the non-instant duels (duel time > 1 ms). Both views ship because they say
+different true things:
 the conductor's independent check on three VCT Americas series found 52% of rifle duels end in a
 single tick, sniper duels are ~100% one-shot, and non-instant rifle duels resolve in ~250 ms
 median. The UI presents it exactly that way ("Pros end half of rifle duels in one shot; the rest
@@ -60,7 +61,10 @@ in plain words, never as a one-to-one comparison.
 ## Trade rate and trade time
 
 When X (team A) is killed by Y (team B), any kill of Y by a player of team A within 5.0 s counts
-as a trade (window inclusive at exactly 5.0 s). Denominator: all `player-killed-player` events
+as a trade (window inclusive at exactly 5.0 s). Simultaneous kills in the same feed timestamp
+count as a 0 ms trade when the feed orders X's death before Y's. Each death is counted as traded
+at most once, at the earliest qualifying kill of its killer. Denominator: all
+`player-killed-player` events
 (including final kills of a round, which cannot be traded; the rate is therefore a lower bound
 on "tradeable deaths traded", stated plainly in the UI copy). Reported: rate, median trade time
 among trades, counts.
@@ -82,6 +86,17 @@ verdict and measured coverage are recorded in the JSON (`flick_angle`) and in th
 sparse coverage the benchmark would be biased toward ability-heavy engagements, so unless
 coverage reaches 60 percent we ship no flick-angle number and say so. Check
 docs/benchmark-report.md for the measured outcome.
+
+## Independent verification
+
+The conductor wrote a separate golden implementation (different code, float-second timing,
+kill-events-only team caching, strict trade window ordering) and ran it on the first three
+VCT Americas series before the pipeline existed. Comparing per-event multisets on those series:
+kill counts, first-kill times and every weapon-class duel-time distribution match exactly; the
+only trade difference was one 0 ms simultaneous-kill trade that the pipeline counts and the
+golden's strict `t2 > t` rule missed, which is the documented intended behavior above. The
+non-instant cutoff (> 1 ms) was likewise pinned down by this comparison. Unit tests additionally
+cover the exact 5.0 s trade boundary, chain-gap boundaries and session invalidation.
 
 ## Honesty rules in the UI
 

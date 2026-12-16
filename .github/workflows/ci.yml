@@ -24,3 +24,15 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+
+  qodana-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Qodana Community for Python (tools/benchmarks)
+        uses: JetBrains/qodana-action@v2026.2.6
+        with:
+          pr-mode: false
+          upload-result: false
+          post-comment: false
+          use-caches: false

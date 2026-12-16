@@ -1,0 +1,448 @@
+{
+  "buckets": {
+    "americas": {
+      "duel_ms_by_weapon_class": {
+        "ability": {
+          "count": 1436,
+          "instakill_fraction": 0.5348,
+          "median_ms": 0.0,
+          "nonzero_count": 668,
+          "nonzero_median_ms": 745.0,
+          "nonzero_p25_ms": 358.0,
+          "nonzero_p75_ms": 1613.2,
+          "p25_ms": 0.0,
+          "p75_ms": 621.5
+        },
+        "heavy": {
+          "count": 245,
+          "instakill_fraction": 0.1796,
+          "median_ms": 232.0,
+          "nonzero_count": 201,
+          "nonzero_median_ms": 262.0,
+          "nonzero_p25_ms": 161.0,
+          "nonzero_p75_ms": 395.0,
+          "p25_ms": 83.0,
+          "p75_ms": 353.0
+        },
+        "melee": {
+          "count": 11,
+          "instakill_fraction": 0.5455,
+          "median_ms": 0.0,
+          "nonzero_count": 5,
+          "nonzero_median_ms": 1671.0,
+          "nonzero_p25_ms": 1521.0,
+          "nonzero_p75_ms": 1798.0,
+          "p25_ms": 0.0,
+          "p75_ms": 1596.0
+        },
+        "rifle": {
+          "count": 26415,
+          "instakill_fraction": 0.5292,
+          "median_ms": 0.0,
+          "nonzero_count": 12437,
+          "nonzero_median_ms": 270.0,
+          "nonzero_p25_ms": 109.0,
+          "nonzero_p75_ms": 414.0,
+          "p25_ms": 0.0,
+          "p75_ms": 230.0
+        },
+        "shotgun": {
+          "count": 267,
+          "instakill_fraction": 0.7116,
+          "median_ms": 0.0,
+          "nonzero_count": 77,
+          "nonzero_median_ms": 339.0,
+          "nonzero_p25_ms": 295.0,
+          "nonzero_p75_ms": 634.0,
+          "p25_ms": 0.0,
+          "p75_ms": 293.0
+        },
+        "sidearm": {
+          "count": 6663,
+          "instakill_fraction": 0.5445,
+          "median_ms": 0.0,
+          "nonzero_count": 3035,
+          "nonzero_median_ms": 375.0,
+          "nonzero_p25_ms": 240.0,
+          "nonzero_p75_ms": 590.5,
+          "p25_ms": 0.0,
+          "p75_ms": 335.0
+        },
+        "smg": {
+          "count": 1625,
+          "instakill_fraction": 0.1218,
+          "median_ms": 246.0,
+          "nonzero_count": 1427,
+          "nonzero_median_ms": 255.0,
+          "nonzero_p25_ms": 170.0,
+          "nonzero_p75_ms": 433.0,
+          "p25_ms": 123.0,
+          "p75_ms": 381.0
+        },
+        "sniper": {
+          "count": 1610,
+          "instakill_fraction": 0.9752,
+          "median_ms": 0.0,
+          "nonzero_count": 40,
+          "nonzero_median_ms": 375.0,
+          "nonzero_p25_ms": 372.0,
+          "nonzero_p75_ms": 455.5,
+          "p25_ms": 0.0,
+          "p75_ms": 0.0
+        }
+      },
+      "first_kill_ms": {
+        "count": 5556,
+        "median_ms": 24788.0,
+        "p25_ms": 12421.2,
+        "p75_ms": 44251.2
+      },
+      "kills_total": 38332,
+      "no_damage_kills": 60,
+      "series_skipped": 0,
+      "series_used": 106,
+      "sessions_skipped": 0,
+      "trade": {
+        "median_trade_ms": 1355.0,
+        "total_non_last_kills": 38332,
+        "trade_rate": 0.2435,
+        "traded_count": 9332
+      }
+    },
+    "c9": {
+      "duel_ms_by_weapon_class": {
+        "ability": {
+          "count": 269,
+          "instakill_fraction": 0.5688,
+          "median_ms": 0.0,
+          "nonzero_count": 116,
+          "nonzero_median_ms": 632.0,
+          "nonzero_p25_ms": 351.5,
+          "nonzero_p75_ms": 1487.8,
+          "p25_ms": 0.0,
+          "p75_ms": 507.0
+        },
+        "heavy": {
+          "count": 36,
+          "instakill_fraction": 0.2222,
+          "median_ms": 242.0,
+          "nonzero_count": 28,
+          "nonzero_median_ms": 265.0,
+          "nonzero_p25_ms": 201.8,
+          "nonzero_p75_ms": 487.8,
+          "p25_ms": 79.8,
+          "p75_ms": 332.8
+        },
+        "melee": {
+          "count": 2,
+          "instakill_fraction": 1.0,
+          "median_ms": 0.0,
+          "nonzero_count": 0,
+          "nonzero_median_ms": null,
+          "nonzero_p25_ms": null,
+          "nonzero_p75_ms": null,
+          "p25_ms": 0.0,
+          "p75_ms": 0.0
+        },
+        "rifle": {
+          "count": 4619,
+          "instakill_fraction": 0.5137,
+          "median_ms": 0.0,
+          "nonzero_count": 2246,
+          "nonzero_median_ms": 270.0,
+          "nonzero_p25_ms": 108.0,
+          "nonzero_p75_ms": 412.0,
+          "p25_ms": 0.0,
+          "p75_ms": 263.5
+        },
+        "shotgun": {
+          "count": 65,
+          "instakill_fraction": 0.7385,
+          "median_ms": 0.0,
+          "nonzero_count": 17,
+          "nonzero_median_ms": 582.0,
+          "nonzero_p25_ms": 324.0,
+          "nonzero_p75_ms": 634.0,
+          "p25_ms": 0.0,
+          "p75_ms": 18.0
+        },
+        "sidearm": {
+          "count": 1145,
+          "instakill_fraction": 0.5694,
+          "median_ms": 0.0,
+          "nonzero_count": 493,
+          "nonzero_median_ms": 364.0,
+          "nonzero_p25_ms": 237.0,
+          "nonzero_p75_ms": 513.0,
+          "p25_ms": 0.0,
+          "p75_ms": 312.0
+        },
+        "smg": {
+          "count": 288,
+          "instakill_fraction": 0.1285,
+          "median_ms": 245.5,
+          "nonzero_count": 251,
+          "nonzero_median_ms": 255.0,
+          "nonzero_p25_ms": 132.0,
+          "nonzero_p75_ms": 433.0,
+          "p25_ms": 121.0,
+          "p75_ms": 381.0
+        },
+        "sniper": {
+          "count": 238,
+          "instakill_fraction": 0.9748,
+          "median_ms": 0.0,
+          "nonzero_count": 6,
+          "nonzero_median_ms": 374.0,
+          "nonzero_p25_ms": 372.5,
+          "nonzero_p75_ms": 374.8,
+          "p25_ms": 0.0,
+          "p75_ms": 0.0
+        }
+      },
+      "first_kill_ms": {
+        "count": 960,
+        "median_ms": 26750.0,
+        "p25_ms": 12862.2,
+        "p75_ms": 46221.0
+      },
+      "kills_total": 6674,
+      "no_damage_kills": 12,
+      "series_skipped": 0,
+      "series_used": 19,
+      "sessions_skipped": 0,
+      "trade": {
+        "median_trade_ms": 1264.0,
+        "total_non_last_kills": 6674,
+        "trade_rate": 0.2498,
+        "traded_count": 1667
+      }
+    },
+    "c9gc": {
+      "duel_ms_by_weapon_class": {
+        "ability": {
+          "count": 232,
+          "instakill_fraction": 0.5517,
+          "median_ms": 0.0,
+          "nonzero_count": 104,
+          "nonzero_median_ms": 446.5,
+          "nonzero_p25_ms": 269.0,
+          "nonzero_p75_ms": 1071.5,
+          "p25_ms": 0.0,
+          "p75_ms": 381.5
+        },
+        "heavy": {
+          "count": 16,
+          "instakill_fraction": 0.0,
+          "median_ms": 341.0,
+          "nonzero_count": 16,
+          "nonzero_median_ms": 341.0,
+          "nonzero_p25_ms": 161.0,
+          "nonzero_p75_ms": 903.5,
+          "p25_ms": 161.0,
+          "p75_ms": 903.5
+        },
+        "melee": {
+          "count": 1,
+          "instakill_fraction": 1.0,
+          "median_ms": 0.0,
+          "nonzero_count": 0,
+          "nonzero_median_ms": null,
+          "nonzero_p25_ms": null,
+          "nonzero_p75_ms": null,
+          "p25_ms": 0.0,
+          "p75_ms": 0.0
+        },
+        "rifle": {
+          "count": 2114,
+          "instakill_fraction": 0.492,
+          "median_ms": 90.0,
+          "nonzero_count": 1074,
+          "nonzero_median_ms": 285.0,
+          "nonzero_p25_ms": 121.0,
+          "nonzero_p75_ms": 462.0,
+          "p25_ms": 0.0,
+          "p75_ms": 295.8
+        },
+        "shotgun": {
+          "count": 24,
+          "instakill_fraction": 0.6667,
+          "median_ms": 0.0,
+          "nonzero_count": 8,
+          "nonzero_median_ms": 308.5,
+          "nonzero_p25_ms": 301.2,
+          "nonzero_p75_ms": 389.2,
+          "p25_ms": 0.0,
+          "p75_ms": 299.8
+        },
+        "sidearm": {
+          "count": 482,
+          "instakill_fraction": 0.556,
+          "median_ms": 0.0,
+          "nonzero_count": 214,
+          "nonzero_median_ms": 428.5,
+          "nonzero_p25_ms": 260.0,
+          "nonzero_p75_ms": 744.0,
+          "p25_ms": 0.0,
+          "p75_ms": 395.2
+        },
+        "smg": {
+          "count": 67,
+          "instakill_fraction": 0.0746,
+          "median_ms": 295.0,
+          "nonzero_count": 62,
+          "nonzero_median_ms": 302.5,
+          "nonzero_p25_ms": 155.2,
+          "nonzero_p75_ms": 529.0,
+          "p25_ms": 124.5,
+          "p75_ms": 498.0
+        },
+        "sniper": {
+          "count": 226,
+          "instakill_fraction": 0.9867,
+          "median_ms": 0.0,
+          "nonzero_count": 3,
+          "nonzero_median_ms": 1108.0,
+          "nonzero_p25_ms": 955.5,
+          "nonzero_p75_ms": 1318.0,
+          "p25_ms": 0.0,
+          "p75_ms": 0.0
+        }
+      },
+      "first_kill_ms": {
+        "count": 442,
+        "median_ms": 18179.0,
+        "p25_ms": 9325.5,
+        "p75_ms": 34702.5
+      },
+      "kills_total": 3170,
+      "no_damage_kills": 8,
+      "series_skipped": 0,
+      "series_used": 9,
+      "sessions_skipped": 0,
+      "trade": {
+        "median_trade_ms": 1484.0,
+        "total_non_last_kills": 3170,
+        "trade_rate": 0.2495,
+        "traded_count": 791
+      }
+    },
+    "gc": {
+      "duel_ms_by_weapon_class": {
+        "ability": {
+          "count": 10101,
+          "instakill_fraction": 0.5603,
+          "median_ms": 0.0,
+          "nonzero_count": 4441,
+          "nonzero_median_ms": 609.0,
+          "nonzero_p25_ms": 325.0,
+          "nonzero_p75_ms": 1480.0,
+          "p25_ms": 0.0,
+          "p75_ms": 515.0
+        },
+        "heavy": {
+          "count": 1614,
+          "instakill_fraction": 0.1413,
+          "median_ms": 215.0,
+          "nonzero_count": 1386,
+          "nonzero_median_ms": 259.0,
+          "nonzero_p25_ms": 153.2,
+          "nonzero_p75_ms": 389.0,
+          "p25_ms": 86.0,
+          "p75_ms": 352.0
+        },
+        "melee": {
+          "count": 125,
+          "instakill_fraction": 0.68,
+          "median_ms": 0.0,
+          "nonzero_count": 40,
+          "nonzero_median_ms": 1004.0,
+          "nonzero_p25_ms": 506.8,
+          "nonzero_p75_ms": 1539.2,
+          "p25_ms": 0.0,
+          "p75_ms": 506.0
+        },
+        "rifle": {
+          "count": 161594,
+          "instakill_fraction": 0.5406,
+          "median_ms": 0.0,
+          "nonzero_count": 74231,
+          "nonzero_median_ms": 291.0,
+          "nonzero_p25_ms": 121.0,
+          "nonzero_p75_ms": 460.0,
+          "p25_ms": 0.0,
+          "p75_ms": 273.0
+        },
+        "shotgun": {
+          "count": 3037,
+          "instakill_fraction": 0.7158,
+          "median_ms": 0.0,
+          "nonzero_count": 863,
+          "nonzero_median_ms": 354.0,
+          "nonzero_p25_ms": 299.0,
+          "nonzero_p75_ms": 906.0,
+          "p25_ms": 0.0,
+          "p75_ms": 294.0
+        },
+        "sidearm": {
+          "count": 42779,
+          "instakill_fraction": 0.568,
+          "median_ms": 0.0,
+          "nonzero_count": 18480,
+          "nonzero_median_ms": 407.0,
+          "nonzero_p25_ms": 268.0,
+          "nonzero_p75_ms": 643.2,
+          "p25_ms": 0.0,
+          "p75_ms": 349.0
+        },
+        "smg": {
+          "count": 6128,
+          "instakill_fraction": 0.1356,
+          "median_ms": 243.0,
+          "nonzero_count": 5297,
+          "nonzero_median_ms": 303.0,
+          "nonzero_p25_ms": 157.0,
+          "nonzero_p75_ms": 451.0,
+          "p25_ms": 89.0,
+          "p75_ms": 434.0
+        },
+        "sniper": {
+          "count": 12008,
+          "instakill_fraction": 0.9752,
+          "median_ms": 0.0,
+          "nonzero_count": 298,
+          "nonzero_median_ms": 417.5,
+          "nonzero_p25_ms": 378.2,
+          "nonzero_p75_ms": 669.5,
+          "p25_ms": 0.0,
+          "p75_ms": 0.0
+        }
+      },
+      "first_kill_ms": {
+        "count": 33844,
+        "median_ms": 20038.0,
+        "p25_ms": 10359.8,
+        "p75_ms": 35983.0
+      },
+      "kills_total": 237666,
+      "no_damage_kills": 280,
+      "series_skipped": 39,
+      "series_used": 688,
+      "sessions_skipped": 41,
+      "trade": {
+        "median_trade_ms": 1430.0,
+        "total_non_last_kills": 237666,
+        "trade_rate": 0.2362,
+        "traded_count": 56142
+      }
+    }
+  },
+  "flick_angle": {
+    "coverage": 0.0476,
+    "reason": "unsound: only 4.8% of engagement-start damages have a killer view vector within 1.0 s (threshold 60%); supplement view vectors exist only at ability casts, so a flick-angle benchmark would be biased",
+    "sample_size": 14348,
+    "sound": false
+  },
+  "generated_date": "2026-12-16",
+  "schema_version": 1
+}
