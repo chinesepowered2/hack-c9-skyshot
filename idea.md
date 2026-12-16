@@ -6,7 +6,7 @@ leaderboard on a second screen, and leaves. The game resets itself for the next 
 and has a **Beat the Pro** mode that compares the fan's speed to real benchmarks from professional VALORANT matches.
 Read this whole brief before starting. It is the only context you get.
 
-You are the coding agent running on a Linux VM (any harness). "The owner" is the person who gave you this brief.
+You are the conductor agent (Qwen Code) running on a Linux VM, and you drive Junie to write the code. "The owner" is the person who gave you this brief.
 
 ## 1. The hackathon
 
@@ -183,13 +183,13 @@ Use JetBrains tools for real work and leave evidence a judge can check. The owne
 Pack** (every JetBrains IDE) and **JetBrains AI Ultimate** (AI credits for Junie and Air). Record what worked and what
 did not in `docs/build-log.md`.
 
-**Who does the work.** The owner normally runs this brief **in Junie itself**, as the VM's harness, pinned to the
-model rule below (Gemini 4 Neon through JetBrains AI, or Fireworks Nexus when the owner says so). In that case you are Junie: do everything directly (code, playtests, checks, docs, video), and use
-the IDE's MCP tools, Air and Qodana as described. If another harness runs this brief instead, it drives Junie
-headless (item 1) so that **Junie writes the application code** (the game, the leaderboard, the board screen, the
-benchmark script and the tests), while the harness plans, reviews every diff, playtests through Playwright, runs the
-checks and writes the docs and the video. If Junie's credits run low, the owner may move the remaining non-code work
-to another harness; log any such switch in `docs/build-log.md`.
+**Who does the work.** The owner runs this brief in **Qwen Code** (the conductor harness on the VM). Qwen Code sets
+up the VM, installs Junie and the other JetBrains tools, and drives **Junie headless** (item 1) so that **Junie writes
+the application code** (the game, the leaderboard, the board screen, the benchmark script and the tests). Qwen Code plans the work, writes Junie's task prompts, reviews every diff,
+playtests through Playwright, runs the checks, and writes the docs and the video. Qwen Code may make small fixes itself (a typo, a config line,
+a failing import), but features and real logic go to Junie, so the JetBrains work is real and visible in the logs.
+Junie's model follows the model rule below (Gemini 4 Neon through JetBrains AI, or Fireworks Nexus when the owner says
+so or the credits run out). Qwen Code's own model is separate from Junie's and never uses the JetBrains credits.
 
 1. **Junie, the main builder:**
    - **Install:** `curl -fsSL https://junie.jetbrains.com/install.sh | bash`.
@@ -349,8 +349,8 @@ to another harness; log any such switch in `docs/build-log.md`.
    README's order, the "which JetBrains tools and what each did" answer, the methodology summary, "built with" tags,
    and testing instructions for judges (including how to open `/board` and the operator panel PIN for judging).
 5. `docs/booth-guide.md` (one page an events team can follow) and `docs/soak-report.md`.
-6. `AI_SHOWCASE.md`, the bonus prize entry: how AI and JetBrains tools built this project. Cover Junie as the main
-   builder on a VM, driven headless and routed through Air CLI, plus Rider and its MCP tools and Qodana. Say what
+6. `AI_SHOWCASE.md`, the bonus prize entry: how AI and JetBrains tools built this project. Cover Qwen Code as the
+   conductor and Junie as the main builder on a VM, driven headless and routed through Air CLI, plus Rider and its MCP tools and Qodana. Say what
    each one solved, give real numbers from the logs (tasks, commits, tests, credits), and say what a human decided.
    Honest and specific.
 7. `docs/screenshots/`: 5 or 6 PNGs at 1920x1080 (attract screen, each drill, result with pro comparison, the board
