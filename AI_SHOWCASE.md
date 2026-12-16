@@ -4,6 +4,12 @@ Sky Shot is a two-agent build: a conductor (planning, review, verification, docs
 Junie, JetBrains' coding agent, running headless on Fireworks Nexus for every application-code
 task. No human wrote the game code; the owner set direction and made the product calls.
 
+Watch it: the 47-second vertical build story is at
+https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/ai-workflow.mp4
+and the full 2:34 game demo at
+https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/video.mp4
+(release v1.0.0, captions verified against transcripts of the renders).
+
 ## The loop
 
 1. The conductor reads the brief, explores constraints first-hand (data schema, licenses,
@@ -27,7 +33,7 @@ task. No human wrote the game code; the owner set direction and made the product
 
 - docs/junie-log.md: every run with session id, model, tokens, outcome, including failures
   (an invalid --effort flag, four step-budget stalls) and how they were recovered (session
-  resume with a tighter prompt). Totals across 13 unique sessions: 3285 model calls,
+  resume with a tighter prompt). Totals across 14 unique sessions: 3294 model calls,
   7.9M input + 108.4M cached input tokens, 0.91M output tokens, JetBrains AI credits spent: 0.
 - docs/jetbrains.md: IDE-side evidence, inspection counts, formatter policy.
 - docs/build-log.md: decisions and independently measured numbers (fps, frame p95, input

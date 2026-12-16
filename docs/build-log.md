@@ -2,6 +2,28 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Media pass complete: videos, screenshots, release v1.0.0 (conductor)
+- demo/video.mp4 (2:34, 1920x1080 H.264+AAC) and demo/ai-workflow.mp4 (0:47, 1080x1920)
+  shipped via GitHub release v1.0.0 (mp4s stay out of git). demo/thumbnail.png 1280x720 and
+  six final 1920x1080 screenshots committed. demo/script.md carries the final cut windows
+  and the production record.
+- Capture route: headful kiosk Chromium on a dedicated Xvfb, pulse null sink for real game
+  audio, ffmpeg x11grab with draw_mouse 0 and a script-injected cursor. First pass was
+  rejected in conductor frame review (browser chrome visible, superhuman bot 18660); fixed
+  with a persistent-context app window (verified inner 1920x1080) and a human-pace bot
+  tuned against the scoring formulas (final demo run 7796, Tempest, next rank shown).
+- Board recorded separately (headless recordVideo, live BroadcastChannel rows), operator
+  panel and true offline reload (server killed, service worker boot) captured on the final
+  build. Fresh live footage replaced weak banked clips: pipeline streaming shows the real
+  833 denominator; Junie run 13 (read-only explainer, json-stream) provides the terminal
+  moments. The filmed pipeline run is progress footage, not a completed-run claim.
+- Narration: ElevenLabs Jessica, 12 tracks, measured durations drive the cut. Captions
+  burned from the exact committed script; faster-whisper transcripts of the final renders
+  verify every window (99.4% / 100% ordered token match, residuals are ASR artifacts
+  confirmed by hand and logged in demo/script.md).
+- Run 13 logged; totals now 14 sessions, 3294 calls. README/devpost/AI_SHOWCASE link the
+  release assets; self-review Presentation rescored 5 -> 8 after the fixes.
+
 ## 2026-12-16 Final soak passed on the final balance (conductor run)
 - Full 500 runs, 2 workers, 4718.1 s: 500/500 passed on the shipped balance. Zero console
   errors, fps min 59.6 / median 60.0, frame p50 0.21 ms p95 0.50 ms, worst single frame

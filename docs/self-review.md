@@ -1,7 +1,7 @@
 # Self review: Sky Shot against the judging criteria
 
 Checkpoint review after the twelve build milestones and the final 500-run soak on the final
-balance, written before the media pass. Method: a dedicated read-only review-agent session
+balance, updated after the media pass. Method: a dedicated read-only review-agent session
 (docs/review.md), the conductor's independent full-suite reruns at every milestone, measured
 soak data (docs/soak-report.md) and direct evidence for every claim below. Scores out of 10.
 The weakest criterion is fixed first, per the brief.
@@ -9,7 +9,7 @@ The weakest criterion is fixed first, per the brief.
 ## Technological Implementation: 9/10
 
 Every line of application code was written by Junie, headless, on Fireworks Nexus only:
-13 sessions, 3285 model calls, every attempt including failures logged with tokens in
+14 sessions, 3294 model calls, every attempt including failures logged with tokens in
 docs/junie-log.md. WebStorm and Rider were not decoration: Junie called their MCP inspection
 tools on its own diffs inside its task loop, and the conductor gates every milestone on a
 formatter fixed point plus a full independent rerun of typecheck, lint, 137 unit tests,
@@ -56,27 +56,27 @@ second-screen scoreboard makes a solo sixty-second game into a crowd moment.
 Points off: the core genre is established; the novelty is the honest pro-data benchmark and
 the booth packaging, not a brand-new mechanic.
 
-## Presentation: 5/10 at this checkpoint, the weakest criterion, fixed first
+## Presentation: 8/10 after the media pass (was 5/10, the weakest, fixed first)
 
-Done: judge-facing README, devpost draft with testing instructions, committed shot list and
-exact narration lines (demo/script.md) with every spoken number verified against the
-shipped aggregates, raw footage banked (live Junie terminal, corpus streaming, soak
-progress). Missing at this checkpoint: the final demo video, the vertical AI-workflow
-video, final screenshots of the final UI, and the live URL (owner-side deploy).
-Fix order, already scheduled: capture all scenes on the final build
-at normal speed with the scripted cursor, record narration (ElevenLabs Jessica, done), burn
-captions and verify them against a transcript of the render, cut both videos, ship them via
-a GitHub release, recapture docs/screenshots at 1920x1080, add the video line to the README
-top, and the live URL line once the owner deploys.
+Shipped: the 2:34 demo and the 0:47 vertical AI-workflow video, both on release v1.0.0 with
+Jessica narration, real game audio, burned captions verified against faster-whisper
+transcripts of the final renders (ordered token match 99.4% horizontal, 100% vertical; the
+single residual is the ASR hearing "e-sports" for "esports", confirmed by hand). Footage is
+app-pages-only with a scripted visible cursor, plus genuine live recordings of the GRID
+pipeline streaming and a real Junie json-stream session (run 13). Six final 1920x1080
+screenshots are committed in docs/screenshots and linked from the README.
+Remaining gap: no public live URL until the owner deploys (docs/deploy.md is ready, this is
+a docs/needs-user.md item), and no human playtest yet (recorded under Design).
 
 ## The brief's five questions
 
 - Events manager: yes. Operator guide, PIN panel, reset, export, health, offline and a soak
-  receipt; the remaining nicety is the video as a staff briefing aid.
+  receipt; the demo video doubles as a staff briefing aid.
 - First play: almost certainly yes (per-drill instructions, one input, instant feedback),
   but honestly unproven by a human first-timer.
 - Endurance: yes, demonstrated on 500 consecutive runs, flat heap, no leaks, board untouched
   by test runs.
 - JetBrains: yes and visible: Junie logs with failures, IDE MCP receipts, Qodana gate in CI,
   Rider usage documented, zero credit spend on the owner's chosen model route.
-- Video: not yet, which is exactly why Presentation is being fixed first.
+- Video: yes. 2:34 end-to-end demo plus a 47-second build story, both captioned and
+  transcript-verified, shipped on release v1.0.0.

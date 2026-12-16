@@ -5,6 +5,9 @@ esports moment. Three aim drills (Flick, Reaction, Track), one score, a nine-ran
 instant pro comparison from real GRID match data, and a live leaderboard on a second screen.
 Fans play while they queue, fully offline, with zero staff needed between players.
 
+**Demo video (2:34):** https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/video.mp4  
+**How it was built (0:47, vertical):** https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/ai-workflow.mp4
+
 **Measured, not promised:** 500/500 consecutive simulated runs on the final build passed with
 zero console errors, minimum 59.6 fps, a flat memory profile (no measurable heap growth across
 the run) and 7.6 ms average input
@@ -23,6 +26,14 @@ Open the printed URL, click anywhere, play. Mouse only, 60 seconds, no explanati
 operator panel (set your own 4-digit PIN on first open). Booth setup, kiosk flags and day-two
 operations: [docs/booth-guide.md](docs/booth-guide.md). Static hosting: [docs/deploy.md](docs/deploy.md).
 
+## What it looks like
+
+![Attract screen with today's top 5](docs/screenshots/attract.png)
+![Results card with rank and Beat-the-Pro](docs/screenshots/results-pro.png)
+![Live second-screen leaderboard](docs/screenshots/board.png)
+
+All six final screenshots (1920x1080): [docs/screenshots](docs/screenshots).
+
 ## Sponsors and tools
 
 | Tool / data | What it did on this project | Evidence |
@@ -34,7 +45,7 @@ operations: [docs/booth-guide.md](docs/booth-guide.md). Static hosting: [docs/de
 | GRID open data | Beat-the-Pro benchmarks: 833 pro series distilled into anonymized per-circuit aggregates | [docs/methodology.md](docs/methodology.md), [docs/benchmark-report.md](docs/benchmark-report.md) |
 
 ### Junie
-Thirteen logged sessions, ten feature tasks, one dedicated review pass. Junie works from staged
+Fourteen logged sessions, ten feature tasks, one dedicated review pass. Junie works from staged
 task prompts, inspects its own diffs through WebStorm's MCP server, runs the full check suite
 and screenshots its own UI before reporting done. Failures are logged too: four step-budget
 stalls, each recovered by resuming the same session with a tighter prompt. The conductor

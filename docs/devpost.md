@@ -3,6 +3,9 @@
 ## Project name
 Sky Shot
 
+Demo video (2:34): https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/video.mp4
+AI-workflow video (0:47, vertical): https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/ai-workflow.mp4
+
 ## Tagline (under 200 characters)
 A 60-second esports aim challenge for Cloud9 event booths: three drills, live pro benchmarks from GRID match data, a second-screen leaderboard, fully offline.
 
