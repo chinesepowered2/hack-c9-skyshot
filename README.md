@@ -1,56 +1,102 @@
 # Sky Shot
 
-A 60-second aim test for Cloud9 event booths, built for the Cloud9 x JetBrains hackathon 2026
-(Category 3: booth-ready fan game). Three 20-second drills (Flick, Reaction, Track), an arcade
-rank up to Cloud 9, a live second-screen leaderboard, a "Beat the Pro" mode benchmarked against
-aggregates of official GRID pro data, and full offline operation after one load.
+Booth lines are long and attention spans are short: Sky Shot turns the wait into a 60-second
+esports moment. Three aim drills (Flick, Reaction, Track), one score, a nine-rank cloud ladder,
+instant pro comparison from real GRID match data, and a live leaderboard on a second screen.
+Fans play while they queue, fully offline, with zero staff needed between players.
 
-Mouse only. No accounts, no network at runtime, no staff resets. Built to survive a booth line:
-60 fps, sub-10 ms input handling, auto-reset between players, errors recover to the attract screen.
+**Measured, not promised:** 500/500 consecutive simulated runs passed with zero console errors,
+minimum 59.6 fps, a flat memory profile (0.01 MB growth per 100 runs) and 7.5 ms average input
+latency ([soak report](docs/soak-report.md)). 137 unit tests, 11 end-to-end specs and 56 pipeline
+tests run in CI on every push.
 
-## Status
-
-In active hackathon development. Live now: the full 60-second run (Flick, Reaction, Track) with
-sound, effects and seeded determinism; results/initials, leaderboards, Beat the Pro and offline
-mode are landing milestone by milestone (see docs/build-log.md).
-
-## Play it locally
+## Play it
 
 ```bash
 pnpm install
-pnpm dev        # dev server
-# or the production build:
 pnpm build && pnpm preview
 ```
 
-Open the printed URL, click anywhere, play. Append `?seed=1234` for a deterministic run.
+Open the printed URL, click anywhere, play. Mouse only, 60 seconds, no explanation needed.
+`/board/` is the second screen. Press and hold the top-left corner for 3 seconds for the
+operator panel (set your own 4-digit PIN on first open). Booth setup, kiosk flags and day-two
+operations: [docs/booth-guide.md](docs/booth-guide.md). Static hosting: [docs/deploy.md](docs/deploy.md).
 
-## How it was built
+## Sponsors and tools
 
-Junie (JetBrains' coding agent) wrote the application code headless on Fireworks Nexus; a conductor
-(Qwen Code) planned tasks, reviewed every diff, ran the checks and wrote the docs. JetBrains Rider
-and WebStorm ran on the build VM with their MCP servers wired into the agent loop: Junie inspects
-its own changed files through WebStorm before finishing a task, and the IDE formatter is kept
-idempotent with the committed .editorconfig. Evidence: docs/junie-log.md, docs/jetbrains.md,
-docs/build-log.md.
+| Tool / data | What it did on this project | Evidence |
+| --- | --- | --- |
+| Junie (JetBrains coding agent) | Wrote every feature headless on a VM, model routed to Fireworks Nexus: engine, drills, board, operator panel, offline, tests | [docs/junie-log.md](docs/junie-log.md), every task + token count logged |
+| WebStorm + MCP server | In-loop inspections and canonical formatting for every milestone: zero findings before commit, two-pass reformat fixed point | [docs/jetbrains.md](docs/jetbrains.md) |
+| Rider + MCP server | Second IDE perspective on the workspace during setup and review | [docs/jetbrains.md](docs/jetbrains.md) |
+| Qodana | CI quality gate on the benchmark pipeline, fail threshold 0, public scan history | GitHub Actions on every push |
+| GRID open data | Beat-the-Pro benchmarks: 833 pro series distilled into anonymized per-circuit aggregates | [docs/methodology.md](docs/methodology.md), [docs/benchmark-report.md](docs/benchmark-report.md) |
+
+### Junie
+Thirteen logged sessions, ten feature tasks, one dedicated review pass. Junie works from staged
+task prompts, inspects its own diffs through WebStorm's MCP server, runs the full check suite
+and screenshots its own UI before reporting done. Failures are logged too: four step-budget
+stalls, each recovered by resuming the same session with a tighter prompt. The conductor
+(planning agent) never lets a milestone ship without an independent full-suite rerun.
+
+### WebStorm and Rider
+Both IDEs ran on the build VM with their MCP servers wired into the agent loop. Every
+milestone passed `lint_files` at warning severity with zero items across all changed files
+(TS, CSS, HTML, service worker), and the IDE formatter was proven idempotent (a second pass
+changes zero bytes) before commit. This is IDE-grade static analysis in the loop, not a
+one-off scan.
+
+### Qodana
+The Python benchmark pipeline is gated in CI by Qodana Community at `--fail-threshold 0`.
+Every push to main carries a public scan. The scan baseline found zero problems and the gate
+keeps it that way.
+
+### GRID data: Beat the Pro
+The results card compares you against four circuits (pro average, Game Changers, Cloud9,
+Cloud9 GC): 53% of pro rifle duels end in one shot, the rest settle in about 0.27 s. Those
+numbers come from 833 professional series streamed and aggregated locally, cross-checked
+against an independent implementation per event. Only a 12 KB aggregate JSON ships; no player
+identifiers exist anywhere in the repo. Duel time is not reaction time, and the UI says so.
+
+Match data is provided by GRID. This project is not endorsed by Riot Games.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["One browser, one origin, zero network"]
+    Engine["120 Hz fixed-step engine<br/>seeded RNG, rAF render"] --> Scenes["Scenes: attract, drills,<br/>results, initials"]
+    Scenes --> Sink["Score sink<br/>(rejects test runs)"]
+    Sink --> IDB[("IndexedDB<br/>scores + meta")]
+    IDB --> Board["/board/ second screen<br/>BroadcastChannel + 5 s poll"]
+    Operator["Operator panel<br/>PIN, reset, CSV, health"] --> IDB
+    SW["Service worker<br/>versioned precache"] -. offline .-> Engine
+    SW -. offline .-> Board
+  end
+  GRID["GRID open data<br/>833 series, streamed"] --> Pipeline["Python pipeline<br/>(tools/benchmarks, Qodana-gated)"]
+  Pipeline --> JSON["12 KB aggregates JSON<br/>build-time import"] --> Scenes
+```
+
+Deterministic simulation (every run reproducible from its seed), measured input latency,
+honest storage fallbacks, and an eligibility gate that keeps test runs off the board: the
+soak verified board integrity with direct database probes in all 500 runs.
 
 ## Checks
 
 ```bash
 pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e
+pnpm test:soak -- --runs 500 --workers 2   # the full endurance proof
 ```
 
-CI runs the same on every push to main (.github/workflows/ci.yml).
+## How it was built
 
-## Data and honesty
-
-"Beat the Pro" numbers are bucket-level aggregates computed offline from GRID's official VALORANT
-feeds (VCT Americas, Game Changers, Cloud9, Cloud9 GC). Raw data never enters this repository;
-the method and its limits are documented in docs/methodology.md and docs/data-policy.md.
-
-Match data is provided by GRID. This project is not endorsed by Riot Games.
+An agent pair built this end to end: the conductor planned tasks, reviewed every diff, ran
+independent verification and wrote the docs; Junie wrote the application code and tests.
+The full story, with real numbers and honest failures: [AI_SHOWCASE.md](AI_SHOWCASE.md),
+[docs/build-log.md](docs/build-log.md), [docs/review.md](docs/review.md).
 
 ## License
 
-AGPL-3.0 (see LICENSE). All artwork, sounds and names are original; no Riot, Cloud9 or JetBrains
-logos or assets are used.
+AGPL-3.0 (see LICENSE). The "Sky Shot" name and logo are reserved by the author. All artwork,
+sounds and names are original; no Riot, Cloud9 or JetBrains logos or assets are used.
+Credits: [docs/CREDITS.md](docs/CREDITS.md).
