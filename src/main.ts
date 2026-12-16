@@ -6,6 +6,7 @@ import { attachInput } from './engine/input';
 import { GameLoop } from './engine/loop';
 import { SceneMachine } from './engine/scenes';
 import { parseSeedParam, randomSeed } from './engine/seed';
+import { parseTimeScale } from './engine/timescale';
 import { createAttractScene } from './scenes/attract';
 import { createDrillScene } from './scenes/drill';
 import { createInitialsStubScene } from './scenes/initials';
@@ -28,6 +29,7 @@ const drill = createDrillScene(view.context, { audio });
 
 const fixedSeed = parseSeedParam(window.location.search);
 const seedProvider = fixedSeed === null ? randomSeed : (): number => fixedSeed;
+const timeScale = parseTimeScale(window.location.search, import.meta.env.DEV);
 
 const machine = new SceneMachine({
   scenes: [
@@ -54,7 +56,7 @@ machine.transition('attract');
 const loop = new GameLoop({
   hooks: {
     update: (dtSeconds) => {
-      machine.update(dtSeconds);
+      machine.update(dtSeconds * timeScale);
     },
     render: (alpha) => {
       machine.render(view.context, alpha);
@@ -147,10 +149,16 @@ attachDebugTools({
   },
   fps: () => loop.frameStats().fps,
   frameStats: () => loop.frameStats(),
+  timeScale: () => timeScale,
   version: VERSION,
   drillPhase: () => drill.flick.phase(),
   flickTarget: () => drill.flick.targetView(),
   flickStats: () => drill.flick.statsSnapshot(),
+  reactionPhase: () => drill.reaction.phase(),
+  reactionTarget: () => drill.reaction.targetView(),
+  reactionStats: () => drill.reaction.statsSnapshot(),
+  trackTarget: () => drill.track.targetView(),
+  trackStats: () => drill.track.statsSnapshot(),
   inputLatency: () => drill.flick.latencyStats(),
 });
 

@@ -1,6 +1,6 @@
 # Junie run log
 
-Every Junie run, newest first. Model is custom:nexus (Fireworks Nexus Auto) unless noted; runs started with
+Every Junie run, chronological. Model is custom:nexus (Fireworks Nexus Auto) unless noted; runs started with
 env -u JUNIE_API_KEY so no JetBrains credits are used.
 
 | # | Date (UTC) | Task | Model | Session | Files changed | Tests | Outcome | Tokens / cost |
@@ -10,3 +10,5 @@ env -u JUNIE_API_KEY so no JetBrains credits are used.
 | 2 | 2026-12-16 01:32-01:33 | Task 2: IDE MCP connectivity check (read-only) | custom:nexus (Fireworks auto) | session-261216-013258-3gay | none (read-only) | n/a | Success in 15 s, 8 calls. Junie called webstorm/get_project_modules and webstorm/get_file_problems through MCP; first confirmed Junie-to-IDE tool use | 27999 in + 18466 cached / 965 out, cost 0 |
 | 3a | 2026-12-16 01:33 | Task 3 attempt with --effort high | custom:nexus | n/a (startup) | none | n/a | Failed at startup in 2 s: "Effort 'high' is not supported for model 'custom:nexus'. Supported efforts: none". Relaunched without the flag (3b); the Nexus profile controls its own reasoning | 0 tokens |
 | 3b | 2026-12-16 01:34-01:58 | Task 3: Flick drill, game feel, procedural audio, latency tracking | custom:nexus (Fireworks auto) | session-261216-013404-19jf | 19 files (flick scene, game logic, audio, fx, latency, dispatcher, tests, e2e) | 64 unit + 2 e2e pass; conductor re-verified | Success in 24 m 43 s, 227 calls. Used WebStorm MCP in-workflow (18x get_file_problems + lint_files, all zero findings). Measured 60.3 fps, frame p95 0.5 ms, input latency avg 9.9 ms / p95 12 ms | 455292 in + 10765942 cached / 78055 out, cost 0 |
+| 5a | 2026-12-16 02:01-02:08 | Task 5: Reaction + Track drills + full run choreography (attempt 1) | custom:nexus (Fireworks auto) | session-261216-020107-kv6n | 15 impl files (reaction/track scenes + pure modules, timescale seam, drill host, audio hold voice) | typecheck + lint pass only; stopped before tests | Hit the default 150-step cap after 448 s / 298 calls; much of the budget went to re-reading known files. Resumed as 5b with --resume --max-steps 200 | 957389 in + 8247580 cached / 69194 out, cost 0 |
+| 5b | 2026-12-16 02:09-02:12 | Task 5 finish: tests, e2e, IDE pass, screenshots (resumed session) | custom:nexus (Fireworks auto) | session-261216-020107-kv6n (resume) | 3 test suites + e2e/full-run.spec.ts; fixed track-path start teleport caught by its own speed test | 87 unit + 3 e2e pass; conductor re-verified, reformat idempotent | Success in 230 s, ~100 further calls. get_file_problems clean on all changed files; 60.0 fps, frame p95 0.30 ms during track hold | +292617 in + 5664147 cached / +24684 out (session totals 1250006 in + 13911727 cached / 93878 out), cost 0 |

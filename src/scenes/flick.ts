@@ -1,13 +1,13 @@
-import { createAudioEngine } from '../engine/audio';
 import type { AudioEngine } from '../engine/audio';
-import { LatencyTracker } from '../engine/latency';
+import { createAudioEngine } from '../engine/audio';
 import type { LatencyStats } from '../engine/latency';
-import { createRng } from '../engine/rng';
+import { LatencyTracker } from '../engine/latency';
 import type { Rng } from '../engine/rng';
-import { DRILL_ORDER } from '../engine/scenes';
+import { createRng } from '../engine/rng';
 import type { RunState, Scene, SceneMachine } from '../engine/scenes';
-import { createFx } from '../game/fx';
 import type { FxSystem } from '../game/fx';
+import { createFx } from '../game/fx';
+import type { FlickStatsSnapshot } from '../game/scoring';
 import {
   accuracyPercent,
   applyMissPenalty,
@@ -15,9 +15,9 @@ import {
   isStreakMilestone,
   scoreHit
 } from '../game/scoring';
-import type { FlickStatsSnapshot } from '../game/scoring';
-import { createTargetSpawner, deriveDrillSeed } from '../game/targets';
+import { advanceDrillAfterEnd } from '../game/run-flow';
 import type { FlickTarget, TargetSpawner } from '../game/targets';
+import { createTargetSpawner, deriveDrillSeed } from '../game/targets';
 import { font } from './draw';
 import { createSkyBackdrop } from './sky';
 
@@ -411,21 +411,23 @@ export function createFlickScene(context: CanvasRenderingContext2D, options?: Fl
     spawnPending = false;
     audio.drillEnd();
     if (runRef !== null) {
-      runRef.elapsedMs = Math.round(elapsedMs);
       runRef.score = score;
     }
   };
 
-  const goToResults = (): void => {
+  const advanceRun = (): void => {
     const machine = machineRef;
     if (machine === null) {
       return;
     }
-    if (runRef !== null) {
-      runRef.elapsedMs = Math.round(elapsedMs);
-      runRef.drillIndex = Math.min(runRef.drillIndex + 1, DRILL_ORDER.length - 1);
+    const run = runRef;
+    if (run !== null) {
+      run.score = score;
+      const next = advanceDrillAfterEnd(run, elapsedMs);
+      machine.transition(next);
+      return;
     }
-    machine.transition('results');
+    machine.transition('intro');
   };
 
   const consumeClick = (): void => {
@@ -601,7 +603,7 @@ export function createFlickScene(context: CanvasRenderingContext2D, options?: Fl
       }
       phaseElapsedMs += dtSeconds * 1000;
       if (phaseElapsedMs >= FLICK_SUMMARY_MS) {
-        goToResults();
+        advanceRun();
       }
     },
 
@@ -682,7 +684,7 @@ export function createFlickScene(context: CanvasRenderingContext2D, options?: Fl
       pointerY = point.y;
       pointerKnown = true;
       if (phase === 'summary') {
-        goToResults();
+        advanceRun();
         return;
       }
       if (phase !== 'playing') {

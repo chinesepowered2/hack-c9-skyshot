@@ -13,10 +13,21 @@ export interface DrillStats {
   bestStreak: number;
 }
 
+export interface ReactionDrillStats extends DrillStats {
+  reactionMs: number[];
+  falseStarts: number;
+}
+
+export interface TrackDrillStats extends DrillStats {
+  onTargetMs: number;
+  totalHeldMs: number;
+  coverage: number;
+}
+
 export interface DrillStatsByDrill {
   flick: DrillStats;
-  reaction: DrillStats;
-  track: DrillStats;
+  reaction: ReactionDrillStats;
+  track: TrackDrillStats;
 }
 
 export interface RunState {
@@ -39,8 +50,17 @@ export function createDrillStats(): DrillStats {
 export function createDrillStatsByDrill(): DrillStatsByDrill {
   return {
     flick: createDrillStats(),
-    reaction: createDrillStats(),
-    track: createDrillStats(),
+    reaction: {
+      ...createDrillStats(),
+      reactionMs: [],
+      falseStarts: 0,
+    },
+    track: {
+      ...createDrillStats(),
+      onTargetMs: 0,
+      totalHeldMs: 0,
+      coverage: 0,
+    },
   };
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PointerPoint } from '../src/engine/input';
 import type { Scene, SceneId } from '../src/engine/scenes';
-import { DRILL_ORDER, SceneMachine, createRunState } from '../src/engine/scenes';
+import { createRunState, DRILL_ORDER, SceneMachine } from '../src/engine/scenes';
 
 const SCENE_IDS: readonly SceneId[] = ['attract', 'intro', 'drill', 'results', 'initials'];
 
@@ -51,8 +51,23 @@ describe('createRunState', () => {
       score: 0,
       drills: {
         flick: { hits: 0, misses: 0, totalHitTimeMs: 0, bestStreak: 0 },
-        reaction: { hits: 0, misses: 0, totalHitTimeMs: 0, bestStreak: 0 },
-        track: { hits: 0, misses: 0, totalHitTimeMs: 0, bestStreak: 0 },
+        reaction: {
+          hits: 0,
+          misses: 0,
+          totalHitTimeMs: 0,
+          bestStreak: 0,
+          reactionMs: [],
+          falseStarts: 0,
+        },
+        track: {
+          hits: 0,
+          misses: 0,
+          totalHitTimeMs: 0,
+          bestStreak: 0,
+          onTargetMs: 0,
+          totalHeldMs: 0,
+          coverage: 0,
+        },
       },
     });
   });

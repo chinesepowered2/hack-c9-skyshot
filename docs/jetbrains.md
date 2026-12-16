@@ -78,6 +78,17 @@ Milestone summaries are added here as the build progresses.
 - Conductor `reformat_file` pass: 3 files wrapped at the 100-char style limit, all checks green
   after, and a second pass confirmed zero diff (idempotent formatter).
 
+### 2026-12-16 Milestone 3 (Reaction + Track + full run, Junie task 5)
+- Task 5a hit Junie's default 150-step cap mid-task (298 model calls; the model spent roughly
+  90 steps re-reading known files). Implementation landed and typecheck + lint passed, but no
+  tests had run. Lesson recorded: resume with --session-id + --resume and a tight
+  "no re-exploration" prompt, and raise --max-steps for large tasks.
+- Resumed run 5b (--max-steps 200) finished in 230 s and ~100 further calls: 87 unit tests,
+  3 e2e, WebStorm get_file_problems on every changed file (0 findings). Its track-path speed
+  test caught a real bug (initial-position wobble teleport) which Junie fixed before finishing.
+- Conductor gate: lint_files over the 20 changed/new TS files, 0 findings; reformat_file passes
+  now reach a fixed point (third pass byte-identical), .editorconfig style stable.
+
 ## Inspections and formatting policy
 
 TypeScript is inspected with WebStorm (Rider's TS support is the same platform, but the

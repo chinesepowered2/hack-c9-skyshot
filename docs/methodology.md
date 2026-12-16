@@ -45,11 +45,17 @@ enough to avoid gluing an early-round poke to a late-round execute. Weapon comes
 event's `weaponKills` delta, mapped to classes: sidearm (classic, shorty, frenzy, ghost, sheriff),
 smg (stinger, spectre), rifle (bulldog, guardian, phantom, vandal), sniper (marshal, outlaw,
 operator), shotgun (bucky, judge), heavy (ares, odin), melee, ability (everything else).
-Reported per class: median, p25, p75, count.
+Reported per class: median, p25, p75, count, **instakill fraction** (duel time ≤ 1 ms, i.e. the
+kill shot is the only damage tick: one-tap headshots, operator body shots), and the median and
+quartiles over the non-instant duels. Both views ship because they say different true things:
+the conductor's independent check on three VCT Americas series found 52% of rifle duels end in a
+single tick, sniper duels are ~100% one-shot, and non-instant rifle duels resolve in ~250 ms
+median. The UI presents it exactly that way ("Pros end half of rifle duels in one shot; the rest
+are settled in about a quarter second"), never a bare "0.0 s average".
 
 **What it means for the game:** a pro duel this fast includes movement, crosshair placement and
 game sense, not just raw reaction. The results screen shows it side by side with your drill time
-in plain words ("Pros finish a rifle duel in about 0.4 s"), never as a one-to-one comparison.
+in plain words, never as a one-to-one comparison.
 
 ## Trade rate and trade time
 

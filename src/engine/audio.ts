@@ -7,6 +7,10 @@ export const HIT_DURATION_MS = 140;
 export const MISS_DURATION_MS = 160;
 export const CHIRP_NOTE_DURATION_MS = 90;
 export const END_CHORD_DURATION_MS = 420;
+export const HOLD_FREQUENCY = 880;
+export const HOLD_GAIN = 0.12;
+export const HOLD_ATTACK_SECONDS = 0.04;
+export const HOLD_RELEASE_SECONDS = 0.08;
 const CURVE_STEPS = 32;
 const MAX_VOICES = 16;
 
@@ -151,6 +155,8 @@ export interface AudioEngine {
   miss(): void;
   milestone(): void;
   drillEnd(): void;
+  startHold(): void;
+  stopHold(): void;
   setMuted(muted: boolean): void;
   mute(): void;
   unmute(): void;
@@ -164,6 +170,8 @@ export function createAudioEngine(): AudioEngine {
   let master: GainNode | null = null;
   let voices: Voice[] = [];
   let voiceCursor = 0;
+  let holdOsc: OscillatorNode | null = null;
+  let holdGain: GainNode | null = null;
   let muted = false;
 
   const unlock = (): void => {
@@ -261,7 +269,58 @@ export function createAudioEngine(): AudioEngine {
     osc.stop(startTime + durationSec + 0.02);
   };
 
+  const stopHold = (): void => {
+    const osc = holdOsc;
+    const gain = holdGain;
+    holdOsc = null;
+    holdGain = null;
+    if (osc === null || gain === null || context === null) {
+      return;
+    }
+    const now = context.currentTime;
+    try {
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(0, now + HOLD_RELEASE_SECONDS);
+      osc.stop(now + HOLD_RELEASE_SECONDS + 0.02);
+      osc.onended = (): void => {
+        osc.disconnect();
+        gain.disconnect();
+      };
+    } catch {
+      osc.disconnect();
+      gain.disconnect();
+    }
+  };
+
+  const startHold = (): void => {
+    if (muted || context === null || master === null || holdOsc !== null) {
+      return;
+    }
+    if (context.state === 'suspended') {
+      void context.resume().catch(() => undefined);
+    }
+    try {
+      const osc = context.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = HOLD_FREQUENCY;
+      const gain = context.createGain();
+      const now = context.currentTime;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(HOLD_GAIN, now + HOLD_ATTACK_SECONDS);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(now);
+      holdOsc = osc;
+      holdGain = gain;
+    } catch {
+      holdOsc = null;
+      holdGain = null;
+    }
+  };
+
   const stopAll = (): void => {
+    stopHold();
     if (context === null) {
       return;
     }
@@ -314,6 +373,8 @@ export function createAudioEngine(): AudioEngine {
         playTone(tone);
       }
     },
+    startHold,
+    stopHold,
     setMuted,
     mute() {
       setMuted(true);

@@ -2,6 +2,29 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Milestone 3: Reaction + Track + the full 60 s run (Junie task 5)
+- The full booth run is playable end to end: attract, intro card, Flick 20 s, Reaction 20 s
+  (rng wait 0.8-2.2 s, false starts penalized, big color-graded ms readout), Track 20 s
+  (smoothstep waypoint wander + sum-of-sines wobble, hold-to-track with ring fill and sustained
+  hold tone), then results. Score accumulates across drills and attract resets everything.
+- Pure logic is unit-tested apart from rendering: reaction scoring ramp (0 pts at 500 ms to 500
+  pts at 150 ms), track path bounds/speed over 10k steps, 120 Hz on-target accumulation with
+  coalesced pointer sampling, choreography with fake clocks. The speed test caught a real
+  start-of-path teleport; Junie fixed it within the resumed session.
+- Conductor verified independently: typecheck, lint, 87 unit tests, build, 3 e2e (full-run spec
+  drives all three drills through the debug seams in 18 s), then the full suite again after IDE
+  formatting. WebStorm lint_files 0 findings on 20 files; reformat fixed point (byte-identical
+  repeat pass). 60.0 fps, frame p95 0.30 ms during a track hold.
+- Junie task 5a hit the default 150-step cap (over-exploration); resumed with --session-id +
+  --resume --max-steps 200 and a no-re-exploration prompt, done in 230 s. Both runs logged.
+- ?fast=1 time scale is dev/seeded-only (src/engine/timescale.ts); booth URLs stay real time.
+  Leaderboard task will refuse to persist non-normal time scale runs so soak/e2e cannot pollute
+  the board.
+- Also in this milestone: README, CI actions bumped (checkout v7, setup-node v7, action-setup
+  v6) to clear the Node 20 deprecation annotations, and the methodology amendment describing
+  duel instakill fractions (over half of pro rifle duels end in a single tick, so medians alone
+  would mislead).
+
 ## 2026-12-16 Milestone 2: Flick drill (Junie task 3)
 - Flick drill fully playable: seeded shrinking targets with near/far spawn mixing, speed + streak
   scoring with miss penalty, pooled particle/ring bursts, tasteful shake, canvas crosshair, and
