@@ -2,6 +2,16 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Review pass complete (Junie task 12a/12b + conductor)
+- Dedicated read-only review session over the full diff: no high-severity defects. Game
+  loop, scoring and style PASS; one accepted design note (seeded fast mode on production,
+  guarded by the score sink and proven unpolluting in 500/500 soak probes). Areas the
+  session could not re-verify after its step cap are marked UNVERIFIED and covered by the
+  conductor's direct reads; docs/review.md records who verified what.
+- Suite green at review time, tree untouched by the review.
+- Next: final 500-run soak on the final build so the shipped soak report matches the
+  shipped code, then screenshots, README/self-review refresh and the two videos.
+
 ## 2026-12-16 Milestone 9: score balance + copy polish (Junie task 11)
 - Track scoring is now a coverage-quality curve: round(2500 * (onTargetMs / 20000)^2).
   Full hold 2500, 80% coverage 1600, 95% 2256: sustained smooth tracking is rewarded
