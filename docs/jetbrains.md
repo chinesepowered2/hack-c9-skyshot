@@ -10,7 +10,7 @@ docs/junie-log.md; Air usage in docs/air-usage.md. This file covers the IDEs and
 | JetBrains Rider | 2026.3.1 (build 263) | Project IDE on the VM, hosts one MCP server for agent tooling |
 | WebStorm | 2026.3.1 (build 263.8311.213) | TypeScript inspections and formatting via MCP and CLI |
 | Junie CLI | 26.12.2 (4327.4) | Headless coding agent, Fireworks Nexus only (custom:nexus) |
-| Air CLI | 3.2.0 | Agent orchestration layer (login pending owner action) |
+| Air CLI | 3.2.0 | Installed; skipped by owner decision (docs/air-usage.md) |
 
 Both IDEs run on free 30-day trials activated on the VM (valid through January 14, 2027),
 so the project builds without spending owner subscription seats. They run headless under
@@ -65,6 +65,18 @@ Milestone summaries are added here as the build progresses.
   a **zero-diff**: the IDE formatter is idempotent on the committed style.
 - Shared IDE config committed: `.editorconfig`, `.idea/` code style flag, Git mapping,
   and the SkyShot inspection profile.
+- 01:33Z Junie task 2 proved the Junie-side integration: it ran
+  `webstorm/get_project_modules` and `webstorm/get_file_problems` (src/main.ts, 0 findings)
+  through its MCP client, read-only, 8 model calls. Workflow requirement from the flick
+  task onward: Junie runs WebStorm `get_file_problems` on its own changed files before
+  finishing.
+
+### 2026-12-16 Milestone 2 (Flick drill, Junie task 3)
+- Junie itself called WebStorm `get_file_problems` on 18 changed files and `lint_files` once
+  during the task, all clean: the IDE is now part of the agent's own quality loop, not just the
+  conductor's gate.
+- Conductor `reformat_file` pass: 3 files wrapped at the 100-char style limit, all checks green
+  after, and a second pass confirmed zero diff (idempotent formatter).
 
 ## Inspections and formatting policy
 

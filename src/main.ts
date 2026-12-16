@@ -1,4 +1,5 @@
 import './style.css';
+import { createAudioEngine } from './engine/audio';
 import { attachDebugTools } from './engine/devtools';
 import { createCanvasView } from './engine/canvas';
 import { attachInput } from './engine/input';
@@ -6,7 +7,7 @@ import { GameLoop } from './engine/loop';
 import { SceneMachine } from './engine/scenes';
 import { parseSeedParam, randomSeed } from './engine/seed';
 import { createAttractScene } from './scenes/attract';
-import { createDrillStubScene } from './scenes/drill';
+import { createDrillScene } from './scenes/drill';
 import { createInitialsStubScene } from './scenes/initials';
 import { createIntroScene } from './scenes/intro';
 import { createResultsStubScene } from './scenes/results';
@@ -22,6 +23,8 @@ if (!(canvas instanceof HTMLCanvasElement)) {
 const sceneLabel = document.getElementById('scene-label');
 
 const view = createCanvasView(canvas);
+const audio = createAudioEngine();
+const drill = createDrillScene(view.context, { audio });
 
 const fixedSeed = parseSeedParam(window.location.search);
 const seedProvider = fixedSeed === null ? randomSeed : (): number => fixedSeed;
@@ -30,7 +33,7 @@ const machine = new SceneMachine({
   scenes: [
     createAttractScene(view.context),
     createIntroScene(view.context),
-    createDrillStubScene(view.context),
+    drill.scene,
     createResultsStubScene(view.context),
     createInitialsStubScene(view.context),
   ],
@@ -63,6 +66,7 @@ attachInput({
   target: canvas,
   handlers: {
     pointerDown: (point) => {
+      audio.unlock();
       machine.pointerDown(point);
     },
     pointerMove: (point) => {
@@ -144,6 +148,10 @@ attachDebugTools({
   fps: () => loop.frameStats().fps,
   frameStats: () => loop.frameStats(),
   version: VERSION,
+  drillPhase: () => drill.flick.phase(),
+  flickTarget: () => drill.flick.targetView(),
+  flickStats: () => drill.flick.statsSnapshot(),
+  inputLatency: () => drill.flick.latencyStats(),
 });
 
 loop.start();

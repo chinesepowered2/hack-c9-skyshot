@@ -2,6 +2,30 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Milestone 2: Flick drill (Junie task 3)
+- Flick drill fully playable: seeded shrinking targets with near/far spawn mixing, speed + streak
+  scoring with miss penalty, pooled particle/ring bursts, tasteful shake, canvas crosshair, and
+  procedural Web Audio (hit pluck pitched by streak, miss thud, milestone chirp, end chord) with
+  click-free envelopes and gesture-gated AudioContext.
+- Measured in headless Chromium (Junie + conductor): 60.3 fps, frame work p95 0.5 ms,
+  input latency (pointer timeStamp to consuming sim step) avg 9.9 ms / p95 12 ms.
+- Junie ran WebStorm MCP get_file_problems on each of its changed files plus lint_files inside the
+  task (all zero findings), the first real IDE-in-the-loop coding workflow. Conductor gate after:
+  IDE reformat wrapped 3 files at the 100-char limit (kept, tests green, second pass zero diff).
+- RunState now carries typed per-drill records; window.__skyshot exposes drill phase, target,
+  stats and input latency for e2e and the upcoming soak test.
+- --effort high is not a valid flag for custom:nexus (supported: none). Recorded as run 3a; all
+  runs use the profile default.
+- CI added (.github/workflows/ci.yml): install, typecheck, lint, unit, build, Playwright on
+  Node 24 + pnpm 12. Qodana python job comes with the benchmarks task.
+- Owner decision mid-milestone: skip Air (see entry below); docs updated accordingly.
+
+## 2026-12-16 Owner decision: skip Air
+- Owner: "we'll skip air". Air login only feeds the Air gateway's quota/request-log view; all model
+  traffic already runs on Fireworks Nexus, so nothing else changes. The Air steps in idea.md section 5
+  item 2 are intentionally not performed; docs/air-usage.md records the decision and the setup evidence.
+  This overrides the brief the same way the Nexus-only instruction does.
+
 ## 2026-12-16 Milestone 1: scaffold + core engine (Junie task 1)
 - Junie task 1 (18 m 51 s, 154 Nexus calls) produced the full scaffold: Vite 7 + TypeScript strict
   (noUncheckedIndexedAccess, exactOptionalPropertyTypes), ESLint strict-type-checked with bans on

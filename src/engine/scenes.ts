@@ -6,11 +6,42 @@ export type DrillId = 'flick' | 'reaction' | 'track';
 
 export const DRILL_ORDER: readonly DrillId[] = ['flick', 'reaction', 'track'];
 
+export interface DrillStats {
+  hits: number;
+  misses: number;
+  totalHitTimeMs: number;
+  bestStreak: number;
+}
+
+export interface DrillStatsByDrill {
+  flick: DrillStats;
+  reaction: DrillStats;
+  track: DrillStats;
+}
+
 export interface RunState {
   readonly seed: number;
   drillIndex: number;
   elapsedMs: number;
   score: number;
+  drills: DrillStatsByDrill;
+}
+
+export function createDrillStats(): DrillStats {
+  return {
+    hits: 0,
+    misses: 0,
+    totalHitTimeMs: 0,
+    bestStreak: 0,
+  };
+}
+
+export function createDrillStatsByDrill(): DrillStatsByDrill {
+  return {
+    flick: createDrillStats(),
+    reaction: createDrillStats(),
+    track: createDrillStats(),
+  };
 }
 
 export function createRunState(seed: number): RunState {
@@ -19,6 +50,7 @@ export function createRunState(seed: number): RunState {
     drillIndex: 0,
     elapsedMs: 0,
     score: 0,
+    drills: createDrillStatsByDrill(),
   };
 }
 

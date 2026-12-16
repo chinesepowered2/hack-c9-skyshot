@@ -49,7 +49,19 @@ describe('createRunState', () => {
       drillIndex: 0,
       elapsedMs: 0,
       score: 0,
+      drills: {
+        flick: { hits: 0, misses: 0, totalHitTimeMs: 0, bestStreak: 0 },
+        reaction: { hits: 0, misses: 0, totalHitTimeMs: 0, bestStreak: 0 },
+        track: { hits: 0, misses: 0, totalHitTimeMs: 0, bestStreak: 0 },
+      },
     });
+  });
+
+  it('gives each run independent drill records', () => {
+    const first = createRunState(1);
+    const second = createRunState(1);
+    first.drills.flick.hits = 7;
+    expect(second.drills.flick.hits).toBe(0);
   });
 
   it('defines three drills in order', () => {
