@@ -98,6 +98,12 @@ Milestone summaries are added here as the build progresses.
   --session-id + --resume and a no-re-exploration prompt; new task prompts now include explicit
   read-once file lists. fps re-measured after the CPU-sharing corpus run: 59.4 fps, p95 0.2 ms.
 
+### 2026-12-16 Milestone 5 (leaderboard + second screen, Junie task 7)
+- Junie in-loop: get_file_problems clean on all changed TS, lint_files clean on the new
+  CSS/HTML too. Conductor: lint_files 0 findings on 14 files (including the untracked
+  src/board/ modules, which needed explicit enumeration), reformat second pass byte-identical.
+- Read-once prompt budget: first fresh-session task without a step-cap hit (260 calls).
+
 ## Inspections and formatting policy
 
 TypeScript is inspected with WebStorm (Rider's TS support is the same platform, but the

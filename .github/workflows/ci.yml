@@ -32,7 +32,8 @@ jobs:
       - name: Qodana Community for Python (tools/benchmarks)
         uses: JetBrains/qodana-action@v2026.2.6
         with:
+          args: --fail-threshold,0
           pr-mode: false
           upload-result: false
-          post-comment: false
+          post-pr-comment: false
           use-caches: false

@@ -1,7 +1,10 @@
 import type { AudioEngine } from '../engine/audio';
 import type { Scene, SceneMachine } from '../engine/scenes';
 import { createRunState } from '../engine/scenes';
+import { NORMAL_TIME_SCALE } from '../engine/timescale';
 import { createIdleTimer } from '../game/idle';
+import type { ScoreSink } from '../game/leaderboard';
+import { sinkPersists } from '../game/leaderboard';
 import type { ProBenchmarkProvider, ProBenchmarks } from '../game/pro';
 import { proBenchmarkLines } from '../game/pro';
 import { nextRankMinScore, RANK_TITLES } from '../game/ranks';
@@ -20,6 +23,8 @@ export const GRID_ATTRIBUTION =
   'Match data is provided by GRID. This project is not endorsed by Riot Games.';
 export const RESULTS_ENTER_LABEL = 'ENTER INITIALS';
 export const RESULTS_NEXT_LABEL = 'NEXT PLAYER';
+export const TEST_RUN_NOTE = 'Test run: not ranked';
+export const NOT_PERSISTED_NOTE = 'Scores not persisted on this device';
 
 const STAT_LABELS: readonly string[] = [
   'Best reaction',
@@ -34,6 +39,8 @@ const EMPTY_STAT_VALUES: readonly string[] = ['--', '--', '0%', '0', '0%'];
 export interface ResultsSceneOptions {
   readonly audio: AudioEngine;
   readonly proProvider: ProBenchmarkProvider;
+  readonly sink?: ScoreSink;
+  readonly timeScale?: number;
 }
 
 export interface ResultsDebugView {
@@ -41,6 +48,9 @@ export interface ResultsDebugView {
   readonly revealed: boolean;
   readonly enterInitials: NormalizedRect;
   readonly nextPlayer: NormalizedRect;
+  readonly testRun: boolean;
+  readonly testRunNote: string | null;
+  readonly persistNote: string | null;
 }
 
 export interface ResultsSceneHandle {
@@ -71,6 +81,45 @@ function easeOutCubic(value: number): number {
   const clamped = Math.min(1, Math.max(0, value));
   const inverse = 1 - clamped;
   return 1 - inverse * inverse * inverse;
+}
+
+function isTestRun(timeScale: number | undefined): boolean {
+  return timeScale !== undefined && timeScale !== NORMAL_TIME_SCALE;
+}
+
+function testRunNoteFor(timeScale: number | undefined): string | null {
+  return isTestRun(timeScale) ? TEST_RUN_NOTE : null;
+}
+
+function persistNoteFor(sink: ScoreSink | undefined): string | null {
+  return sink !== undefined && !sinkPersists(sink) ? NOT_PERSISTED_NOTE : null;
+}
+
+function drawNotice(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  centerX: number,
+  centerY: number,
+  height: number,
+  textColor: string,
+): void {
+  const paddingX = height * 0.02;
+  const boxHeight = height * 0.05;
+  ctx.save();
+  const textWidth = ctx.measureText(text).width;
+  const boxWidth = textWidth + paddingX * 2;
+  ctx.beginPath();
+  ctx.roundRect(centerX - boxWidth / 2, centerY - boxHeight / 2, boxWidth, boxHeight, boxHeight / 2);
+  ctx.fillStyle = 'rgba(4, 18, 43, 0.78)';
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, height * 0.0025);
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = textColor;
+  ctx.fillText(text, centerX, centerY);
+  ctx.restore();
 }
 
 export function createResultsScene(
@@ -107,6 +156,7 @@ export function createResultsScene(
   let buttonFont = '';
   let footerFont = '';
   let seedFont = '';
+  let noteFont = '';
   let panelRadius = 0;
 
   let statsRect: PixelRect = makeRect(0, 0, 0, 0);
@@ -174,6 +224,7 @@ export function createResultsScene(
       buttonFont = font(700, height * 0.03);
       footerFont = font(500, height * 0.0185);
       seedFont = font(500, height * 0.0165);
+      noteFont = font(700, height * 0.025);
       panelRadius = Math.min(width, height) * 0.02;
 
       statsRect = makeRect(width * 0.48, height * 0.12, width * 0.46, height * 0.47);
@@ -258,6 +309,17 @@ export function createResultsScene(
       ctx.fillStyle = SKY_MUTED;
       ctx.fillText(nextRankText, leftCenterX, height * 0.475);
       ctx.globalAlpha = 1;
+
+      const testRunNote = testRunNoteFor(options.timeScale);
+      const persistNote = persistNoteFor(options.sink);
+      ctx.font = noteFont;
+      if (testRunNote !== null) {
+        drawNotice(ctx, testRunNote, leftCenterX, height * 0.545, height, '#fde68a');
+      }
+      if (persistNote !== null) {
+        const noteY = testRunNote !== null ? height * 0.595 : height * 0.545;
+        drawNotice(ctx, persistNote, leftCenterX, noteY, height, '#fecaca');
+      }
 
       drawPanel(ctx, statsRect, panelRadius);
       const statsPadX = statsRect.w * 0.07;
@@ -362,6 +424,9 @@ export function createResultsScene(
         revealed: rankReveal >= 1,
         enterInitials: normalizeRect(enterRect, width, height),
         nextPlayer: normalizeRect(nextRect, width, height),
+        testRun: isTestRun(options.timeScale),
+        testRunNote: testRunNoteFor(options.timeScale),
+        persistNote: persistNoteFor(options.sink),
       };
     },
   };

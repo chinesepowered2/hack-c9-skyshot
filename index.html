@@ -43,12 +43,36 @@
         inset: 0;
         pointer-events: none;
       }
+      #board-link {
+        position: absolute;
+        right: 16px;
+        bottom: 12px;
+        pointer-events: auto;
+        color: #e6f2ff;
+        background: rgba(4, 18, 43, 0.62);
+        border: 1px solid rgba(125, 211, 252, 0.55);
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+      #board-link[hidden] {
+        display: none;
+      }
+      #board-link:hover,
+      #board-link:focus-visible {
+        background: rgba(125, 211, 252, 0.25);
+      }
     </style>
   </head>
   <body>
     <canvas id="game" aria-label="Sky Shot game canvas"></canvas>
     <div id="ui">
       <span id="scene-label">attract</span>
+      <a id="board-link" href="./board/">Live board</a>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

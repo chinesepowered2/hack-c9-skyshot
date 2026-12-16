@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Sky Shot Board</title>
+    <!--
+      Canonical second-screen route: this folder is its own Vite entry, so the
+      static build emits dist/board/index.html. Static hosts serve it at /board/
+      with no server rewrites, and the game links to ./board/.
+    -->
+  </head>
+  <body>
+    <main id="board" class="board-shell">
+      <header class="board-header">
+        <h1 id="event-name">Sky Shot</h1>
+      </header>
+      <section class="board-columns">
+        <section class="column" data-testid="today-column">
+          <h2>Today</h2>
+          <ol class="rows" id="today-rows" data-testid="today-list"></ol>
+        </section>
+        <section class="column" data-testid="alltime-column">
+          <h2>All-time</h2>
+          <ol class="rows" id="alltime-rows" data-testid="alltime-list"></ol>
+        </section>
+      </section>
+      <footer class="board-footer">Play at the booth</footer>
+    </main>
+    <script type="module" src="/src/board/main.ts"></script>
+  </body>
+</html>

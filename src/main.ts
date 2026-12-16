@@ -1,14 +1,19 @@
 import './style.css';
+import { createBoardScoreSink } from './board/sink';
+import { openBoardChannel } from './board/protocol';
+import { createLazyBoardStore } from './board/store';
 import { createAudioEngine } from './engine/audio';
+import type { SkyShotDebug } from './engine/devtools';
 import { attachDebugTools } from './engine/devtools';
 import { createCanvasView } from './engine/canvas';
 import { attachInput } from './engine/input';
 import { GameLoop } from './engine/loop';
-import { SceneMachine } from './engine/scenes';
+import { createRunState, SceneMachine } from './engine/scenes';
 import { parseSeedParam, randomSeed } from './engine/seed';
-import { parseTimeScale } from './engine/timescale';
+import { NORMAL_TIME_SCALE, parseTimeScale } from './engine/timescale';
 import { createPlaceholderProBenchmarkProvider } from './game/pro';
-import { createNoopScoreSink } from './game/leaderboard';
+import { buildScoreEntry, localDateKey } from './game/leaderboard';
+import { summarizeRun } from './game/scoring';
 import { createAttractScene } from './scenes/attract';
 import { createDrillScene } from './scenes/drill';
 import { createInitialsScene } from './scenes/initials';
@@ -24,22 +29,48 @@ if (!(canvas instanceof HTMLCanvasElement)) {
   throw new Error('Missing #game canvas');
 }
 const sceneLabel = document.getElementById('scene-label');
+const boardLink = document.getElementById('board-link');
 
 const view = createCanvasView(canvas);
 const audio = createAudioEngine();
 const drill = createDrillScene(view.context, { audio });
 const proProvider = createPlaceholderProBenchmarkProvider();
-const scoreSink = createNoopScoreSink();
-const results = createResultsScene(view.context, { audio, proProvider });
-const initials = createInitialsScene(view.context, { sink: scoreSink });
 
 const fixedSeed = parseSeedParam(window.location.search);
 const seedProvider = fixedSeed === null ? randomSeed : (): number => fixedSeed;
 const timeScale = parseTimeScale(window.location.search, import.meta.env.DEV);
 
+const boardStore = createLazyBoardStore();
+const scoreListeners = new Set<() => void>();
+const boardChannel = openBoardChannel(() => {
+  for (const listener of [...scoreListeners]) {
+    listener();
+  }
+});
+const scoreSink = createBoardScoreSink({ store: boardStore, channel: boardChannel });
+const attract = createAttractScene(view.context, {
+  loadTodayTop: async (limit) => {
+    const records = await boardStore.topToday(localDateKey(new Date()), limit);
+    return records.map((record) => ({ initials: record.initials, score: record.score }));
+  },
+  subscribeScores: (listener) => {
+    scoreListeners.add(listener);
+    return () => {
+      scoreListeners.delete(listener);
+    };
+  },
+});
+const results = createResultsScene(view.context, {
+  audio,
+  proProvider,
+  sink: scoreSink,
+  timeScale,
+});
+const initials = createInitialsScene(view.context, { sink: scoreSink, timeScale });
+
 const machine = new SceneMachine({
   scenes: [
-    createAttractScene(view.context),
+    attract.scene,
     createIntroScene(view.context),
     drill.scene,
     results.scene,
@@ -49,6 +80,9 @@ const machine = new SceneMachine({
   onTransition: (_from, to) => {
     if (sceneLabel !== null) {
       sceneLabel.textContent = to;
+    }
+    if (boardLink instanceof HTMLElement) {
+      boardLink.hidden = to !== 'attract';
     }
   },
 });
@@ -147,7 +181,7 @@ window.addEventListener('focus', () => {
   resumeLoop();
 });
 
-attachDebugTools({
+const debug: SkyShotDebug = {
   scene: () => machine.current(),
   seed: () => {
     const run = machine.run();
@@ -167,11 +201,24 @@ attachDebugTools({
   trackStats: () => drill.track.statsSnapshot(),
   inputLatency: () => drill.flick.latencyStats(),
   resultsSummary: () => {
-    const view = results.debugView();
-    return view === null ? null : view.summary;
+    const viewState = results.debugView();
+    return viewState === null ? null : viewState.summary;
   },
   resultsView: () => results.debugView(),
   initialsState: () => initials.debugView(),
-});
+  attractScores: () => attract.debugView().topScores,
+};
+
+if (fixedSeed !== null || import.meta.env.DEV) {
+  debug.debugSubmit = async (initialsValue, score) => {
+    const run = createRunState(fixedSeed ?? randomSeed());
+    run.score = Number.isFinite(score) ? Math.max(0, Math.round(score)) : 0;
+    const summary = summarizeRun(run);
+    const entry = buildScoreEntry(summary, initialsValue, new Date());
+    return scoreSink.submit(entry, { timeScale: NORMAL_TIME_SCALE });
+  };
+}
+
+attachDebugTools(debug);
 
 loop.start();

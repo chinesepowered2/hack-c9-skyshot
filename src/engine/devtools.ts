@@ -5,7 +5,9 @@ import type {
   ResultsSummary,
   TrackStatsSnapshot
 } from '../game/scoring';
+import type { SubmitResult } from '../game/leaderboard';
 import type { FlickTarget } from '../game/targets';
+import type { AttractScoreRow } from '../scenes/attract';
 import type { LatencyStats } from './latency';
 import type { FrameStats } from './loop';
 import type { SceneId } from './scenes';
@@ -33,6 +35,8 @@ export interface SkyShotDebug {
   resultsSummary(): ResultsSummary | null;
   resultsView(): ResultsDebugView | null;
   initialsState(): InitialsDebugView | null;
+  attractScores(): readonly AttractScoreRow[];
+  debugSubmit?(initials: string, score: number): Promise<SubmitResult>;
 }
 
 declare global {

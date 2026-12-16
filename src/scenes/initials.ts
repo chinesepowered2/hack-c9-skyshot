@@ -36,6 +36,7 @@ export type InitialsSubmitState = 'idle' | 'sending' | 'saved';
 
 export interface InitialsSceneOptions {
   readonly sink: ScoreSink;
+  readonly timeScale?: number;
 }
 
 export interface InitialsGridCellView {
@@ -137,15 +138,15 @@ export function createInitialsScene(
     clearFeedback();
     const token = sessionId;
     const entry = buildScoreEntry(summary, initials, new Date());
-    const persisted = sinkPersists(options.sink);
+    const context = options.timeScale === undefined ? undefined : { timeScale: options.timeScale };
     void options.sink
-      .submit(entry)
+      .submit(entry, context)
       .then((rankToday) => {
         if (token !== sessionId || !active) {
           return;
         }
         submitState = 'saved';
-        banner = saveBannerText(rankToday, persisted);
+        banner = saveBannerText(rankToday, sinkPersists(options.sink));
         savedHoldRemaining = SAVED_HOLD_SECONDS;
         idle.reset();
       })

@@ -2,6 +2,23 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Milestone 5: local leaderboard + live second screen (Junie task 7)
+- IndexedDB db "skyshot" (scores + meta), daily dateKey filtering with natural local-midnight
+  rollover, all-time board, rank = countTodayAbove + 1. Quota/private-mode failures copy into
+  an in-memory fallback and the UI honestly reports "not persisted".
+- /board/ is a real second Vite entry (dist/board/index.html), no server rewrites: TODAY and
+  ALL-TIME top 10 side by side, leader highlight, animated fresh rows via
+  BroadcastChannel("skyshot-board") with 5 s IndexedDB polling fallback, read-only, cursor
+  hides when idle. Attract shows today's top 5 and live-updates.
+- Soak/e2e pollution guard: non-normal time scale can never persist ("Test run: not ranked"
+  note on results); the two-page e2e asserts both the live update path (debug seed-gated
+  submit at normal time scale) and the rejection path.
+- First fresh-session task with the read-once file list: no step cap (260 calls), confirming
+  the fix for the 5a/6a over-exploration pattern.
+- Verification: 116 unit (fake-indexeddb store/sink/protocol suites) + 5 e2e green twice
+  (before/after IDE formatting), WebStorm 0 findings on 14 files, reformat fixed point.
+  Qodana python now gates at --fail-threshold 0 (baseline scan found 0 problems).
+
 ## 2026-12-16 Milestone 4: results flow + GRID benchmarks (Junie tasks 6, 4)
 - Results screen: animated rank reveal on the Haze..Cloud 9 sky scale with fanfare, five stat
   rows from the run records, Beat the Pro seam (null provider shows "coming soon", no fake

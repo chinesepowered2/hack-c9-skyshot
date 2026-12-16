@@ -15,11 +15,33 @@ export interface ScoreEntry {
 export interface RankToday {
   readonly rank: number;
   readonly total: number;
+  readonly persisted?: boolean;
+}
+
+export type NotPersistedReason = 'test-run' | 'storage-unavailable';
+
+export interface NotPersistedResult {
+  readonly persisted: false;
+  readonly reason: NotPersistedReason;
+}
+
+export type SubmitResult = RankToday | NotPersistedResult | null;
+
+export interface SubmitContext {
+  readonly timeScale?: number;
 }
 
 export interface ScoreSink {
   readonly persists?: boolean;
-  submit(entry: ScoreEntry): Promise<RankToday | null>;
+  submit(entry: ScoreEntry, context?: SubmitContext): Promise<SubmitResult>;
+}
+
+export function isRankToday(result: SubmitResult): result is RankToday {
+  return result !== null && 'rank' in result;
+}
+
+export function isNotPersistedResult(result: SubmitResult): result is NotPersistedResult {
+  return result !== null && 'reason' in result;
 }
 
 export function localDateKey(date: Date): string {
@@ -56,9 +78,12 @@ export function sinkPersists(sink: ScoreSink): boolean {
   return sink.persists === true;
 }
 
-export function saveBannerText(rankToday: RankToday | null, persisted: boolean): string {
-  if (rankToday !== null) {
-    return `You are #${rankToday.rank} today`;
+export function saveBannerText(result: SubmitResult, persisted: boolean): string {
+  if (isRankToday(result)) {
+    return `You are #${result.rank} today`;
+  }
+  if (isNotPersistedResult(result)) {
+    return NO_PERSIST_BANNER;
   }
   return persisted ? PERSISTED_BANNER : NO_PERSIST_BANNER;
 }
