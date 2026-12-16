@@ -11,9 +11,13 @@ import {
   sinkPersists,
 } from '../src/game/leaderboard';
 import {
-  createPlaceholderProBenchmarkProvider,
+  buildProAttractLine,
+  buildProResultsCopy,
+  createProBenchmarkProvider,
+  formatProDuelSeconds,
+  formatProPercent,
   hasProBenchmarkData,
-  proBenchmarkLines
+  PRO_STANDING_NOTE,
 } from '../src/game/pro';
 import { bestReactionMs, summarizeRun, totalScore } from '../src/game/scoring';
 
@@ -78,29 +82,121 @@ describe('results scoring', () => {
   });
 });
 
-describe('pro benchmark seam', () => {
-  it('returns no data and no fake lines with the placeholder provider', () => {
-    const provider = createPlaceholderProBenchmarkProvider();
-    const benchmarks = provider.load();
-    expect(benchmarks).toBeNull();
-    expect(hasProBenchmarkData(benchmarks)).toBe(false);
-    expect(proBenchmarkLines(benchmarks)).toEqual([]);
+describe('pro benchmark provider', () => {
+  it('maps each real bucket from the bundled aggregates', () => {
+    expect(createProBenchmarkProvider('americas').load()).toEqual({
+      rifleNonzeroMedianMs: 270,
+      rifleInstakillFraction: 0.5292,
+      duelMedianMs: null,
+      tradeMedianMs: 1355,
+      tradeRate: 0.2435,
+      firstKillMedianMs: 24788,
+    });
+    expect(createProBenchmarkProvider('gc').load()).toEqual({
+      rifleNonzeroMedianMs: 291,
+      rifleInstakillFraction: 0.5406,
+      duelMedianMs: null,
+      tradeMedianMs: 1430,
+      tradeRate: 0.2362,
+      firstKillMedianMs: 20038,
+    });
+    expect(createProBenchmarkProvider('c9').load()).toEqual({
+      rifleNonzeroMedianMs: 270,
+      rifleInstakillFraction: 0.5137,
+      duelMedianMs: null,
+      tradeMedianMs: 1264,
+      tradeRate: 0.2498,
+      firstKillMedianMs: 26750,
+    });
+    expect(createProBenchmarkProvider('c9gc').load()).toEqual({
+      rifleNonzeroMedianMs: 285,
+      rifleInstakillFraction: 0.492,
+      duelMedianMs: null,
+      tradeMedianMs: 1484,
+      tradeRate: 0.2495,
+      firstKillMedianMs: 18179,
+    });
   });
 
-  it('formats real aggregate lines honestly when data exists', () => {
-    const lines = proBenchmarkLines({
-      rifleNonzeroMedianMs: 180,
-      rifleInstakillFraction: 0.25,
-      duelMedianMs: 420,
+  it('returns null fields for missing buckets and classes', () => {
+    const missingBucket = createProBenchmarkProvider('americas', { buckets: {} });
+    expect(missingBucket.load()).toEqual({
+      rifleNonzeroMedianMs: null,
+      rifleInstakillFraction: null,
+      duelMedianMs: null,
       tradeMedianMs: null,
+      tradeRate: null,
       firstKillMedianMs: null,
     });
-    expect(lines).toEqual([
-      'Rifle nonzero median 180 ms',
-      'Rifle instakill 25%',
-      'Duel median 420 ms',
-      'Duel time is not reaction time',
-    ]);
+    expect(hasProBenchmarkData(missingBucket.load())).toBe(false);
+
+    const missingRifle = createProBenchmarkProvider('c9', {
+      buckets: {
+        c9: {
+          duel_ms_by_weapon_class: {},
+          trade: { median_trade_ms: 1200, trade_rate: 0.2 },
+          first_kill_ms: { median_ms: 5000 },
+        },
+      },
+    });
+    expect(missingRifle.load()).toEqual({
+      rifleNonzeroMedianMs: null,
+      rifleInstakillFraction: null,
+      duelMedianMs: null,
+      tradeMedianMs: 1200,
+      tradeRate: 0.2,
+      firstKillMedianMs: 5000,
+    });
+
+    const nullBucket = createProBenchmarkProvider('gc', { buckets: { gc: null } });
+    expect(nullBucket.load()?.tradeRate ?? null).toBeNull();
+  });
+
+  it('formats honest copy from real values', () => {
+    const benchmarks = createProBenchmarkProvider('americas').load();
+    expect(benchmarks).not.toBeNull();
+    if (benchmarks === null) {
+      throw new Error('Missing americas benchmarks');
+    }
+    const copy = buildProResultsCopy(benchmarks, 360);
+    expect(copy.headline).toBe('Pros end 53% of rifle duels in one shot.');
+    expect(copy.detail).toBe('The rest are settled in about 0.27 s.');
+    expect(copy.reactionLine).toBe('Your median reaction click: 360 ms');
+    expect(copy.note).toBe(PRO_STANDING_NOTE);
+    expect(copy.tradeLine).toBe('Trades: 24% within 1.4 s median.');
+    expect(buildProAttractLine(benchmarks)).toBe(
+      '53% of pro rifle duels end in one shot. Can you?',
+    );
+  });
+
+  it('omits the reaction line without hits and never renders duelMedianMs', () => {
+    const copy = buildProResultsCopy(
+      {
+        rifleNonzeroMedianMs: 270,
+        rifleInstakillFraction: 0.5292,
+        duelMedianMs: 9999,
+        tradeMedianMs: 1355,
+        tradeRate: 0.2435,
+        firstKillMedianMs: 24788,
+      },
+      null,
+    );
+    expect(copy.reactionLine).toBeNull();
+    expect(JSON.stringify(copy)).not.toContain('9999');
+    expect(JSON.stringify(copy)).not.toContain('Duel median');
+  });
+
+  it('rounds fractions and milliseconds for display', () => {
+    expect(formatProPercent(0.5292)).toBe('53%');
+    expect(formatProDuelSeconds(270)).toBe('0.27 s');
+    expect(buildProAttractLine(null)).toBeNull();
+    expect(buildProResultsCopy(null, null)).toEqual({
+      headline: null,
+      detail: null,
+      reactionLine: null,
+      note: PRO_STANDING_NOTE,
+      tradeLine: null,
+    });
   });
 });
 

@@ -104,6 +104,10 @@ Milestone summaries are added here as the build progresses.
   src/board/ modules, which needed explicit enumeration), reformat second pass byte-identical.
 - Read-once prompt budget: first fresh-session task without a step-cap hit (260 calls).
 
+### 2026-12-16 Milestone 6 (Beat-the-Pro data, Junie task 10)
+- Junie ran WebStorm lint_files itself mid-task (clean). Conductor gate: 0 findings on the
+  6 changed TS files, reformat pass 1 changed zero bytes (first task already IDE-canonical).
+
 ## Inspections and formatting policy
 
 TypeScript is inspected with WebStorm (Rider's TS support is the same platform, but the

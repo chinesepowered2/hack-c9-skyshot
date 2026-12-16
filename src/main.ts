@@ -11,7 +11,8 @@ import { GameLoop } from './engine/loop';
 import { createRunState, SceneMachine } from './engine/scenes';
 import { parseSeedParam, randomSeed } from './engine/seed';
 import { NORMAL_TIME_SCALE, parseTimeScale } from './engine/timescale';
-import { createPlaceholderProBenchmarkProvider } from './game/pro';
+import type { ProBenchmarkProvider, ProBucket } from './game/pro';
+import { createProBenchmarkProvider } from './game/pro';
 import { buildScoreEntry, localDateKey } from './game/leaderboard';
 import { summarizeRun } from './game/scoring';
 import { createAttractScene } from './scenes/attract';
@@ -34,7 +35,12 @@ const boardLink = document.getElementById('board-link');
 const view = createCanvasView(canvas);
 const audio = createAudioEngine();
 const drill = createDrillScene(view.context, { audio });
-const proProvider = createPlaceholderProBenchmarkProvider();
+const proProviders: Readonly<Record<ProBucket, ProBenchmarkProvider>> = {
+  americas: createProBenchmarkProvider('americas'),
+  gc: createProBenchmarkProvider('gc'),
+  c9: createProBenchmarkProvider('c9'),
+  c9gc: createProBenchmarkProvider('c9gc'),
+};
 
 const fixedSeed = parseSeedParam(window.location.search);
 const seedProvider = fixedSeed === null ? randomSeed : (): number => fixedSeed;
@@ -59,10 +65,11 @@ const attract = createAttractScene(view.context, {
       scoreListeners.delete(listener);
     };
   },
+  proProvider: proProviders.americas,
 });
 const results = createResultsScene(view.context, {
   audio,
-  proProvider,
+  proProviders,
   sink: scoreSink,
   timeScale,
 });

@@ -2,6 +2,22 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Milestone 6: Beat-the-Pro live data (Junie task 10)
+- Build-time JSON import (resolveJsonModule) with a typed, null-safe per-bucket provider:
+  Pro average (americas), Game Changers, Cloud9, Cloud9 GC. All figures render from
+  src/data/pro-benchmarks.json, nothing hardcoded, duelMedianMs intentionally null and never
+  displayed (duel time is not reaction time, standing note explains why).
+- Results card: four selector chips, human headline "Pros end 53% of rifle duels in one shot.",
+  detail 0.27 s, player's median reaction click alongside, trade line, GRID attribution kept.
+  Attract gains "53% of pro rifle duels end in one shot. Can you?" under the title; the old
+  static Beat the Pro chip is gone. Coming-soon chip remains only as the null-data fallback.
+- Bundle verified: aggregates inlined in the main chunk (esbuild numeric minification), zero
+  fetch calls there; the only fetch in dist is Vite's same-origin modulepreload polyfill.
+- Verification: conductor full suite EXIT 0 (119 unit + 5 e2e), screenshots confirm bucket
+  switching changes values (53% vs 51%) with no overflow, IDE 0 findings, reformat no-op.
+- Polish note for the next pass: trade line grammar "Trades: 24% within 1.4 s median." reads
+  awkwardly; rephrase during the balance/polish task.
+
 ## 2026-12-16 Milestone 5: local leaderboard + live second screen (Junie task 7)
 - IndexedDB db "skyshot" (scores + meta), daily dateKey filtering with natural local-midnight
   rollover, all-time board, rank = countTodayAbove + 1. Quota/private-mode failures copy into

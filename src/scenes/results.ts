@@ -5,8 +5,8 @@ import { NORMAL_TIME_SCALE } from '../engine/timescale';
 import { createIdleTimer } from '../game/idle';
 import type { ScoreSink } from '../game/leaderboard';
 import { sinkPersists } from '../game/leaderboard';
-import type { ProBenchmarkProvider, ProBenchmarks } from '../game/pro';
-import { proBenchmarkLines } from '../game/pro';
+import type { ProBenchmarkProvider, ProBenchmarks, ProBucket, ProResultsCopy } from '../game/pro';
+import { buildProResultsCopy, hasProBenchmarkData, PRO_BUCKET_OPTIONS } from '../game/pro';
 import { nextRankMinScore, RANK_TITLES } from '../game/ranks';
 import type { ResultsSummary } from '../game/scoring';
 import { summarizeRun } from '../game/scoring';
@@ -38,9 +38,15 @@ const EMPTY_STAT_VALUES: readonly string[] = ['--', '--', '0%', '0', '0%'];
 
 export interface ResultsSceneOptions {
   readonly audio: AudioEngine;
-  readonly proProvider: ProBenchmarkProvider;
+  readonly proProviders: Readonly<Record<ProBucket, ProBenchmarkProvider>>;
   readonly sink?: ScoreSink;
   readonly timeScale?: number;
+}
+
+export interface ProChipDebugView {
+  readonly bucket: ProBucket;
+  readonly label: string;
+  readonly rect: NormalizedRect;
 }
 
 export interface ResultsDebugView {
@@ -51,6 +57,16 @@ export interface ResultsDebugView {
   readonly testRun: boolean;
   readonly testRunNote: string | null;
   readonly persistNote: string | null;
+  readonly proBucket: ProBucket;
+  readonly proChips: readonly ProChipDebugView[];
+  readonly proCopy: ProResultsCopy | null;
+  readonly proComingSoon: boolean;
+}
+
+interface ProChipLayout {
+  readonly bucket: ProBucket;
+  readonly label: string;
+  readonly rect: PixelRect;
 }
 
 export interface ResultsSceneHandle {
@@ -136,8 +152,10 @@ export function createResultsScene(
   let rankReveal = 0;
   let fanfarePlayed = false;
   let summary: ResultsSummary = emptySummary();
+  let selectedBucket: ProBucket = 'americas';
   let proBenchmarks: ProBenchmarks | null = null;
-  let proLines: readonly string[] = [];
+  let proCopy: ProResultsCopy | null = null;
+  let proChips: readonly ProChipLayout[] = [];
   let statValues: readonly string[] = EMPTY_STAT_VALUES;
   let scoreText = '0';
   let rankMetaText = '';
@@ -152,7 +170,12 @@ export function createResultsScene(
   let statValueFont = '';
   let cardTitleFont = '';
   let chipFont = '';
-  let proLineFont = '';
+  let proChipFont = '';
+  let proHeadlineFont = '';
+  let proDetailFont = '';
+  let proReactionFont = '';
+  let proStandingFont = '';
+  let proTradeFont = '';
   let buttonFont = '';
   let footerFont = '';
   let seedFont = '';
@@ -167,13 +190,19 @@ export function createResultsScene(
 
   function resetRunDisplay(): void {
     summary = emptySummary();
+    selectedBucket = 'americas';
     proBenchmarks = null;
-    proLines = [];
+    proCopy = null;
     statValues = EMPTY_STAT_VALUES;
     scoreText = '0';
     rankMetaText = '';
     nextRankText = '';
     seedText = 'Seed 0';
+  }
+
+  function refreshProCopy(): void {
+    proBenchmarks = options.proProviders[selectedBucket].load();
+    proCopy = buildProResultsCopy(proBenchmarks, summary.medianReactionMs);
   }
 
   const scene: Scene = {
@@ -192,8 +221,8 @@ export function createResultsScene(
       rankMetaText = `RANK ${summary.rankIndex + 1} OF ${RANK_TITLES.length}`;
       nextRankText = nextRankTextFor(summary);
       seedText = `Seed ${summary.seed}`;
-      proBenchmarks = options.proProvider.load();
-      proLines = proBenchmarkLines(proBenchmarks);
+      selectedBucket = 'americas';
+      refreshProCopy();
     },
     exit() {
       machineRef = null;
@@ -220,15 +249,20 @@ export function createResultsScene(
       statValueFont = font(700, height * 0.032);
       cardTitleFont = font(700, height * 0.024);
       chipFont = font(600, height * 0.026);
-      proLineFont = font(500, height * 0.018);
+      proChipFont = font(600, height * 0.0185);
+      proHeadlineFont = font(700, height * 0.0215);
+      proDetailFont = font(600, height * 0.02);
+      proReactionFont = font(600, height * 0.0185);
+      proStandingFont = font(500, height * 0.0155);
+      proTradeFont = font(500, height * 0.0165);
       buttonFont = font(700, height * 0.03);
       footerFont = font(500, height * 0.0185);
       seedFont = font(500, height * 0.0165);
       noteFont = font(700, height * 0.025);
       panelRadius = Math.min(width, height) * 0.02;
 
-      statsRect = makeRect(width * 0.48, height * 0.12, width * 0.46, height * 0.47);
-      proRect = makeRect(width * 0.48, height * 0.62, width * 0.46, height * 0.15);
+      statsRect = makeRect(width * 0.48, height * 0.11, width * 0.46, height * 0.34);
+      proRect = makeRect(width * 0.48, height * 0.47, width * 0.46, height * 0.315);
       enterRect = makeRect(width * 0.17, height * 0.805, width * 0.3, height * 0.085);
       nextRect = makeRect(width * 0.53, height * 0.805, width * 0.3, height * 0.085);
 
@@ -240,10 +274,37 @@ export function createResultsScene(
       const chipWidth = chipTextWidth + height * 0.05;
       chipRect = makeRect(
         proRect.x + (proRect.w - chipWidth) / 2,
-        proRect.y + proRect.h * 0.68 - chipHeight / 2,
+        proRect.y + proRect.h * 0.62 - chipHeight / 2,
         chipWidth,
         chipHeight,
       );
+
+      const padX = proRect.w * 0.07;
+      const gap = height * 0.012;
+      const selectorHeight = height * 0.036;
+      const selectorWidth = (proRect.w - padX * 2 - gap) / 2;
+      const rowGap = height * 0.011;
+      const firstRowY = proRect.y + proRect.h * 0.215 - selectorHeight / 2;
+      const chips: ProChipLayout[] = [];
+      for (let i = 0; i < PRO_BUCKET_OPTIONS.length; i += 1) {
+        const option = PRO_BUCKET_OPTIONS[i];
+        if (option === undefined) {
+          continue;
+        }
+        const column = i % 2;
+        const row = Math.floor(i / 2);
+        chips.push({
+          bucket: option.bucket,
+          label: option.label,
+          rect: makeRect(
+            proRect.x + padX + column * (selectorWidth + gap),
+            firstRowY + row * (selectorHeight + rowGap),
+            selectorWidth,
+            selectorHeight,
+          ),
+        });
+      }
+      proChips = chips;
     },
     update(dtSeconds) {
       if (!active) {
@@ -350,8 +411,8 @@ export function createResultsScene(
       ctx.textBaseline = 'middle';
       ctx.font = cardTitleFont;
       ctx.fillStyle = SKY_ACCENT;
-      ctx.fillText('BEAT THE PRO', proRect.x + statsPadX, proRect.y + proRect.h * 0.14);
-      if (proLines.length === 0) {
+      ctx.fillText('BEAT THE PRO', proRect.x + statsPadX, proRect.y + proRect.h * 0.085);
+      if (proCopy === null || !hasProBenchmarkData(proBenchmarks)) {
         ctx.save();
         ctx.beginPath();
         ctx.roundRect(chipRect.x, chipRect.y, chipRect.w, chipRect.h, chipRect.h / 2);
@@ -367,16 +428,55 @@ export function createResultsScene(
         ctx.fillText(PRO_COMING_SOON_TEXT, chipRect.x + chipRect.w / 2, chipRect.y + chipRect.h / 2);
         ctx.restore();
       } else {
-        ctx.font = proLineFont;
+        for (const chip of proChips) {
+          const selected = chip.bucket === selectedBucket;
+          ctx.beginPath();
+          ctx.roundRect(chip.rect.x, chip.rect.y, chip.rect.w, chip.rect.h, chip.rect.h / 2);
+          ctx.fillStyle = selected ? 'rgba(125, 211, 252, 0.32)' : 'rgba(4, 18, 43, 0.55)';
+          ctx.fill();
+          ctx.lineWidth = Math.max(1, height * 0.0025);
+          ctx.strokeStyle = selected ? SKY_ACCENT : 'rgba(125, 211, 252, 0.35)';
+          ctx.stroke();
+          ctx.font = proChipFont;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = selected ? SKY_WHITE : SKY_MUTED;
+          ctx.fillText(chip.label, chip.rect.x + chip.rect.w / 2, chip.rect.y + chip.rect.h / 2);
+        }
+
         ctx.textAlign = 'left';
-        ctx.fillStyle = SKY_TEXT;
-        const lineStart = proRect.y + proRect.h * 0.32;
-        const lineStep = proRect.h * 0.125;
-        for (let i = 0; i < proLines.length && i < 6; i += 1) {
-          const line = proLines[i];
-          if (line !== undefined) {
-            ctx.fillText(line, proRect.x + statsPadX, lineStart + i * lineStep);
-          }
+        ctx.textBaseline = 'middle';
+        const lineStart = proRect.y + proRect.h * 0.485;
+        const lineStep = proRect.h * 0.102;
+        let lineIndex = 0;
+        if (proCopy.headline !== null) {
+          ctx.font = proHeadlineFont;
+          ctx.fillStyle = SKY_WHITE;
+          ctx.fillText(proCopy.headline, proRect.x + statsPadX, lineStart + lineIndex * lineStep);
+          lineIndex += 1;
+        }
+        if (proCopy.detail !== null) {
+          ctx.font = proDetailFont;
+          ctx.fillStyle = SKY_TEXT;
+          ctx.fillText(proCopy.detail, proRect.x + statsPadX, lineStart + lineIndex * lineStep);
+          lineIndex += 1;
+        }
+        if (proCopy.reactionLine !== null) {
+          ctx.font = proReactionFont;
+          ctx.fillStyle = SKY_ACCENT;
+          ctx.fillText(proCopy.reactionLine, proRect.x + statsPadX, lineStart + lineIndex * lineStep);
+          lineIndex += 1;
+        }
+        if (proCopy.note !== '') {
+          ctx.font = proStandingFont;
+          ctx.fillStyle = SKY_MUTED;
+          ctx.fillText(proCopy.note, proRect.x + statsPadX, lineStart + lineIndex * lineStep);
+          lineIndex += 1;
+        }
+        if (proCopy.tradeLine !== null) {
+          ctx.font = proTradeFont;
+          ctx.fillStyle = SKY_TEXT;
+          ctx.fillText(proCopy.tradeLine, proRect.x + statsPadX, lineStart + lineIndex * lineStep);
         }
       }
 
@@ -396,6 +496,15 @@ export function createResultsScene(
       idle.reset();
       if (machineRef === null) {
         return;
+      }
+      if (proCopy !== null) {
+        for (const chip of proChips) {
+          if (containsPoint(chip.rect, point.x, point.y)) {
+            selectedBucket = chip.bucket;
+            refreshProCopy();
+            return;
+          }
+        }
       }
       if (containsPoint(enterRect, point.x, point.y)) {
         machineRef.transition('initials');
@@ -427,6 +536,14 @@ export function createResultsScene(
         testRun: isTestRun(options.timeScale),
         testRunNote: testRunNoteFor(options.timeScale),
         persistNote: persistNoteFor(options.sink),
+        proBucket: selectedBucket,
+        proChips: proChips.map((chip) => ({
+          bucket: chip.bucket,
+          label: chip.label,
+          rect: normalizeRect(chip.rect, width, height),
+        })),
+        proCopy,
+        proComingSoon: proCopy === null || !hasProBenchmarkData(proBenchmarks),
       };
     },
   };

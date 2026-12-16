@@ -1,5 +1,7 @@
 import { createRng } from '../engine/rng';
 import type { Scene, SceneMachine } from '../engine/scenes';
+import type { ProBenchmarkProvider } from '../game/pro';
+import { buildProAttractLine } from '../game/pro';
 import type { PixelRect } from '../game/view';
 import { makeRect } from '../game/view';
 import { drawPanel, SKY_ACCENT, SKY_WHITE } from './chrome';
@@ -10,7 +12,6 @@ const CLOUD_COUNT = 9;
 const BLOBS_PER_CLOUD = 5;
 const TAU = Math.PI * 2;
 const AMBIENT_SEED = 0x5c1a7;
-const CHIP_TEXT = 'Beat the Pro';
 const ATTRACT_TOP_LIMIT = 5;
 const TOP_HEADER_TEXT = "TODAY'S TOP 5";
 
@@ -22,6 +23,7 @@ export interface AttractScoreRow {
 export interface AttractSceneOptions {
   readonly loadTodayTop?: (limit: number) => Promise<readonly AttractScoreRow[]>;
   readonly subscribeScores?: (listener: () => void) => () => void;
+  readonly proProvider?: ProBenchmarkProvider;
 }
 
 export interface AttractDebugView {
@@ -90,15 +92,10 @@ export function createAttractScene(
   let height = 0;
   let titleFont = '';
   let pulseFont = '';
-  let chipFont = '';
+  let proLineFont = '';
   let scoreHeaderFont = '';
   let scoreRowFont = '';
-  let chipX = 0;
-  let chipY = 0;
-  let chipWidth = 0;
-  let chipHeight = 0;
-  let chipTextX = 0;
-  let chipTextY = 0;
+  let proLine: string | null = null;
   let scorePanelRect: PixelRect = makeRect(0, 0, 0, 0);
   let topScores: readonly AttractScoreRow[] = [];
   let scoreToken = 0;
@@ -148,21 +145,6 @@ export function createAttractScene(
     ctx.globalAlpha = 1;
   };
 
-  const drawModeChip = (ctx: CanvasRenderingContext2D): void => {
-    ctx.fillStyle = 'rgba(4, 18, 43, 0.55)';
-    ctx.beginPath();
-    ctx.roundRect(chipX, chipY, chipWidth, chipHeight, chipHeight / 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(207, 230, 255, 0.6)';
-    ctx.lineWidth = Math.max(1, height * 0.003);
-    ctx.stroke();
-    ctx.font = chipFont;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#e6f2ff';
-    ctx.fillText(CHIP_TEXT, chipTextX, chipTextY);
-  };
-
   const drawTopScores = (ctx: CanvasRenderingContext2D): void => {
     if (topScores.length === 0) {
       return;
@@ -202,6 +184,8 @@ export function createAttractScene(
       time = 0;
       resetClouds();
       topScores = [];
+      proLine =
+        options.proProvider === undefined ? null : buildProAttractLine(options.proProvider.load());
       scoreToken += 1;
       const token = scoreToken;
       if (unsubscribe !== null) {
@@ -222,6 +206,7 @@ export function createAttractScene(
       time = 0;
       scoreToken += 1;
       topScores = [];
+      proLine = null;
       if (unsubscribe !== null) {
         unsubscribe();
         unsubscribe = null;
@@ -236,20 +221,9 @@ export function createAttractScene(
       }
       titleFont = font(800, height * 0.15);
       pulseFont = font(700, height * 0.045);
-      chipFont = font(600, height * 0.026);
+      proLineFont = font(500, height * 0.024);
       scoreHeaderFont = font(700, height * 0.022);
       scoreRowFont = font(700, height * 0.034);
-      context.save();
-      context.font = chipFont;
-      const textWidth = context.measureText(CHIP_TEXT).width;
-      context.restore();
-      const padX = height * 0.022;
-      chipHeight = height * 0.055;
-      chipWidth = textWidth + padX * 2;
-      chipX = width - chipWidth - height * 0.03;
-      chipY = height * 0.04;
-      chipTextX = chipX + padX;
-      chipTextY = chipY + chipHeight / 2 + 1;
       scorePanelRect = makeRect(width * 0.26, height * 0.405, width * 0.48, height * 0.31);
     },
     update(dtSeconds) {
@@ -275,6 +249,15 @@ export function createAttractScene(
       ctx.shadowBlur = height * 0.04;
       ctx.fillText('SKY SHOT', width / 2, height * 0.3);
       ctx.shadowBlur = 0;
+      if (proLine !== null) {
+        ctx.font = proLineFont;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#e6f2ff';
+        ctx.globalAlpha = 0.9;
+        ctx.fillText(proLine, width / 2, height * 0.375);
+        ctx.globalAlpha = 1;
+      }
       drawTopScores(ctx);
       ctx.font = pulseFont;
       ctx.textAlign = 'center';
@@ -282,7 +265,6 @@ export function createAttractScene(
       ctx.globalAlpha = 0.55 + 0.45 * Math.sin(time * 3);
       ctx.fillText('CLICK TO PLAY', width / 2, height * 0.83);
       ctx.globalAlpha = 1;
-      drawModeChip(ctx);
     },
     pointerDown() {
       if (machineRef !== null) {

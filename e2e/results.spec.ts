@@ -170,11 +170,47 @@ test('results -> initials -> confirm -> attract', async ({ page }) => {
   if (resultsView === null) {
     throw new Error('Results view missing');
   }
+  expect(resultsView.proComingSoon).toBe(false);
+  expect(resultsView.proBucket).toBe('americas');
+  expect(resultsView.proCopy?.headline ?? '').toContain('53%');
+  expect(resultsView.proCopy?.detail ?? '').toContain('0.27 s');
+  expect(resultsView.proCopy?.tradeLine ?? '').toContain('24%');
+  expect(resultsView.proCopy?.tradeLine ?? '').toContain('1.4 s');
+  expect(resultsView.proCopy?.note ?? '').toContain('Duel time is not reaction time');
+  expect(JSON.stringify(resultsView.proCopy ?? {}).toLowerCase()).not.toContain('coming soon');
+  await page.screenshot({ path: 'test-results/results-pro-americas.png' });
+
+  const c9Chip = resultsView.proChips.find((chip) => chip.bucket === 'c9');
+  if (c9Chip === undefined) {
+    throw new Error('Cloud9 chip missing');
+  }
   await clickNormalized(
     page,
     box,
-    resultsView.enterInitials.nx + resultsView.enterInitials.nw / 2,
-    resultsView.enterInitials.ny + resultsView.enterInitials.nh / 2,
+    c9Chip.rect.nx + c9Chip.rect.nw / 2,
+    c9Chip.rect.ny + c9Chip.rect.nh / 2,
+  );
+  await expect
+    .poll(() => page.evaluate(() => window.__skyshot?.resultsView()?.proBucket ?? null), {
+      timeout: 2000,
+      intervals: [30],
+    })
+    .toBe('c9');
+  const c9View = await page.evaluate(() => window.__skyshot?.resultsView() ?? null);
+  if (c9View === null) {
+    throw new Error('Cloud9 results view missing');
+  }
+  expect(c9View.proCopy?.headline ?? '').toContain('51%');
+  expect(c9View.proCopy?.detail ?? '').toContain('0.27 s');
+  expect(c9View.proCopy?.tradeLine ?? '').toContain('25%');
+  expect(c9View.proCopy?.tradeLine ?? '').toContain('1.3 s');
+  await page.screenshot({ path: 'test-results/results-pro-c9.png' });
+  await expect(page.locator('#scene-label')).toHaveText('results');
+  await clickNormalized(
+    page,
+    box,
+    c9View.enterInitials.nx + c9View.enterInitials.nw / 2,
+    c9View.enterInitials.ny + c9View.enterInitials.nh / 2,
   );
 
   await expect(page.locator('#scene-label')).toHaveText('initials', { timeout: 3000 });
@@ -226,6 +262,8 @@ test('results -> initials -> confirm -> attract', async ({ page }) => {
     .toBe('GG! Back to the sky in a moment');
 
   await expect(page.locator('#scene-label')).toHaveText('attract', { timeout: 6000 });
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: 'test-results/attract-pro-chip.png' });
   const frameStats = await page.evaluate(() => window.__skyshot?.frameStats() ?? null);
   console.log(`[results-e2e] fps=${frameStats?.fps ?? 0}`);
   expect(frameStats?.fps ?? 0).toBeGreaterThan(0);
