@@ -141,6 +141,47 @@ export function endChordTones(): readonly ToneSpec[] {
   return END_CHORD_TONES;
 }
 
+export const RANK_FANFARE_DURATION_MS = 620;
+
+const RANK_FANFARE_TONES: readonly ToneSpec[] = [
+  {
+    frequencyStart: 523.25,
+    frequencyEnd: 523.25,
+    durationMs: 170,
+    gain: 0.15,
+    wave: 'triangle',
+    delayMs: 0,
+  },
+  {
+    frequencyStart: 659.25,
+    frequencyEnd: 659.25,
+    durationMs: 170,
+    gain: 0.15,
+    wave: 'triangle',
+    delayMs: 110,
+  },
+  {
+    frequencyStart: 783.99,
+    frequencyEnd: 783.99,
+    durationMs: 190,
+    gain: 0.16,
+    wave: 'triangle',
+    delayMs: 220,
+  },
+  {
+    frequencyStart: 1046.5,
+    frequencyEnd: 1046.5,
+    durationMs: 380,
+    gain: 0.17,
+    wave: 'sine',
+    delayMs: 340,
+  },
+];
+
+export function rankFanfareTones(): readonly ToneSpec[] {
+  return RANK_FANFARE_TONES;
+}
+
 interface Voice {
   readonly gain: GainNode;
   readonly curve: Float32Array;
@@ -155,6 +196,7 @@ export interface AudioEngine {
   miss(): void;
   milestone(): void;
   drillEnd(): void;
+  rankFanfare(): void;
   startHold(): void;
   stopHold(): void;
   setMuted(muted: boolean): void;
@@ -370,6 +412,11 @@ export function createAudioEngine(): AudioEngine {
     },
     drillEnd() {
       for (const tone of END_CHORD_TONES) {
+        playTone(tone);
+      }
+    },
+    rankFanfare() {
+      for (const tone of RANK_FANFARE_TONES) {
         playTone(tone);
       }
     },

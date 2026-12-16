@@ -7,11 +7,13 @@ import { GameLoop } from './engine/loop';
 import { SceneMachine } from './engine/scenes';
 import { parseSeedParam, randomSeed } from './engine/seed';
 import { parseTimeScale } from './engine/timescale';
+import { createPlaceholderProBenchmarkProvider } from './game/pro';
+import { createNoopScoreSink } from './game/leaderboard';
 import { createAttractScene } from './scenes/attract';
 import { createDrillScene } from './scenes/drill';
-import { createInitialsStubScene } from './scenes/initials';
+import { createInitialsScene } from './scenes/initials';
 import { createIntroScene } from './scenes/intro';
-import { createResultsStubScene } from './scenes/results';
+import { createResultsScene } from './scenes/results';
 
 const LONG_BLUR_MS = 30_000;
 const RECOVERY_THROTTLE_MS = 500;
@@ -26,6 +28,10 @@ const sceneLabel = document.getElementById('scene-label');
 const view = createCanvasView(canvas);
 const audio = createAudioEngine();
 const drill = createDrillScene(view.context, { audio });
+const proProvider = createPlaceholderProBenchmarkProvider();
+const scoreSink = createNoopScoreSink();
+const results = createResultsScene(view.context, { audio, proProvider });
+const initials = createInitialsScene(view.context, { sink: scoreSink });
 
 const fixedSeed = parseSeedParam(window.location.search);
 const seedProvider = fixedSeed === null ? randomSeed : (): number => fixedSeed;
@@ -36,8 +42,8 @@ const machine = new SceneMachine({
     createAttractScene(view.context),
     createIntroScene(view.context),
     drill.scene,
-    createResultsStubScene(view.context),
-    createInitialsStubScene(view.context),
+    results.scene,
+    initials.scene,
   ],
   seedProvider,
   onTransition: (_from, to) => {
@@ -160,6 +166,12 @@ attachDebugTools({
   trackTarget: () => drill.track.targetView(),
   trackStats: () => drill.track.statsSnapshot(),
   inputLatency: () => drill.flick.latencyStats(),
+  resultsSummary: () => {
+    const view = results.debugView();
+    return view === null ? null : view.summary;
+  },
+  resultsView: () => results.debugView(),
+  initialsState: () => initials.debugView(),
 });
 
 loop.start();

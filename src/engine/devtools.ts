@@ -2,13 +2,16 @@ import type { ReactionTarget } from '../game/reaction';
 import type {
   FlickStatsSnapshot,
   ReactionStatsSnapshot,
+  ResultsSummary,
   TrackStatsSnapshot
 } from '../game/scoring';
 import type { FlickTarget } from '../game/targets';
 import type { LatencyStats } from './latency';
 import type { FrameStats } from './loop';
 import type { SceneId } from './scenes';
+import type { InitialsDebugView } from '../scenes/initials';
 import type { ReactionPhase } from '../scenes/reaction';
+import type { ResultsDebugView } from '../scenes/results';
 import type { TrackTargetView } from '../scenes/track';
 
 export interface SkyShotDebug {
@@ -27,6 +30,9 @@ export interface SkyShotDebug {
   trackTarget(): TrackTargetView | null;
   trackStats(): TrackStatsSnapshot | null;
   inputLatency(): LatencyStats | null;
+  resultsSummary(): ResultsSummary | null;
+  resultsView(): ResultsDebugView | null;
+  initialsState(): InitialsDebugView | null;
 }
 
 declare global {

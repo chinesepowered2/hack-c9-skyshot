@@ -1,3 +1,7 @@
+import type { RunState } from '../engine/scenes';
+import type { RankTitle } from './ranks';
+import { rankForScore, rankIndexForScore } from './ranks';
+
 export const FLICK_BASE_POINTS = 100;
 export const FLICK_SPEED_BONUS_MAX = 100;
 export const FLICK_SPEED_WINDOW_MS = 800;
@@ -188,4 +192,94 @@ export interface TrackStatsSnapshot {
   readonly onTarget: boolean;
   readonly elapsedMs: number;
   readonly timeLeftMs: number;
+}
+
+export function totalScore(run: RunState): number {
+  if (!Number.isFinite(run.score)) {
+    return 0;
+  }
+  return Math.max(0, Math.round(run.score));
+}
+
+export function bestReactionMs(values: readonly number[]): number | null {
+  let best: number | null = null;
+  for (const value of values) {
+    if (!Number.isFinite(value) || value < 0) {
+      continue;
+    }
+    if (best === null || value < best) {
+      best = value;
+    }
+  }
+  return best === null ? null : Math.round(best);
+}
+
+export interface DrillStatsSummary {
+  readonly flickHits: number;
+  readonly flickMisses: number;
+  readonly flickBestStreak: number;
+  readonly reactionHits: number;
+  readonly reactionMisses: number;
+  readonly reactionBestMs: number | null;
+  readonly reactionMedianMs: number | null;
+  readonly trackCoveragePct: number;
+  readonly trackOnTargetMs: number;
+}
+
+export interface ResultsSummary {
+  readonly totalScore: number;
+  readonly rankTitle: RankTitle;
+  readonly rankIndex: number;
+  readonly accuracyPct: number;
+  readonly bestReactionMs: number | null;
+  readonly medianReactionMs: number | null;
+  readonly bestFlickStreak: number;
+  readonly trackCoveragePct: number;
+  readonly seed: number;
+  readonly drillStats: DrillStatsSummary;
+}
+
+function validReactions(values: readonly number[]): number[] {
+  const valid: number[] = [];
+  for (const value of values) {
+    if (Number.isFinite(value) && value >= 0) {
+      valid.push(value);
+    }
+  }
+  return valid;
+}
+
+export function summarizeRun(run: RunState): ResultsSummary {
+  const score = totalScore(run);
+  const flick = run.drills.flick;
+  const reaction = run.drills.reaction;
+  const track = run.drills.track;
+  const reactions = validReactions(reaction.reactionMs);
+  const reactionBest = bestReactionMs(reactions);
+  const reactionMedian = reactions.length === 0 ? null : medianReactionMs(reactions);
+  const accuracy = accuracyPercent(flick.hits + reaction.hits, flick.misses + reaction.misses);
+  const trackCoveragePct = Math.round(clamp(track.coverage, 0, 1) * 100);
+  const rankTitle = rankForScore(score);
+  return {
+    totalScore: score,
+    rankTitle,
+    rankIndex: rankIndexForScore(score),
+    accuracyPct: accuracy,
+    bestReactionMs: reactionBest,
+    medianReactionMs: reactionMedian,
+    bestFlickStreak: flick.bestStreak,
+    trackCoveragePct,
+    seed: run.seed,
+    drillStats: {
+      flickHits: flick.hits,
+      flickMisses: flick.misses,
+      flickBestStreak: flick.bestStreak,
+      reactionHits: reaction.hits,
+      reactionMisses: reaction.misses,
+      reactionBestMs: reactionBest,
+      reactionMedianMs: reactionMedian,
+      trackCoveragePct,
+      trackOnTargetMs: track.onTargetMs,
+    },
+  };
 }

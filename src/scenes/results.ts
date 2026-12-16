@@ -1,70 +1,368 @@
+import type { AudioEngine } from '../engine/audio';
 import type { Scene, SceneMachine } from '../engine/scenes';
+import { createRunState } from '../engine/scenes';
+import { createIdleTimer } from '../game/idle';
+import type { ProBenchmarkProvider, ProBenchmarks } from '../game/pro';
+import { proBenchmarkLines } from '../game/pro';
+import { nextRankMinScore, RANK_TITLES } from '../game/ranks';
+import type { ResultsSummary } from '../game/scoring';
+import { summarizeRun } from '../game/scoring';
+import type { NormalizedRect, PixelRect } from '../game/view';
+import { containsPoint, makeRect, normalizeRect } from '../game/view';
+import { drawActionButton, drawPanel, SKY_ACCENT, SKY_MUTED, SKY_TEXT, SKY_WHITE } from './chrome';
 import { font } from './draw';
 import { createSkyBackdrop } from './sky';
 
 export const RESULTS_IDLE_SECONDS = 15;
+export const RANK_REVEAL_SECONDS = 0.65;
+export const PRO_COMING_SOON_TEXT = 'Beat the Pro mode coming soon';
+export const GRID_ATTRIBUTION =
+  'Match data is provided by GRID. This project is not endorsed by Riot Games.';
+export const RESULTS_ENTER_LABEL = 'ENTER INITIALS';
+export const RESULTS_NEXT_LABEL = 'NEXT PLAYER';
 
-export function createResultsStubScene(context: CanvasRenderingContext2D): Scene {
+const STAT_LABELS: readonly string[] = [
+  'Best reaction',
+  'Median reaction',
+  'Accuracy',
+  'Best flick streak',
+  'Track coverage',
+];
+
+const EMPTY_STAT_VALUES: readonly string[] = ['--', '--', '0%', '0', '0%'];
+
+export interface ResultsSceneOptions {
+  readonly audio: AudioEngine;
+  readonly proProvider: ProBenchmarkProvider;
+}
+
+export interface ResultsDebugView {
+  readonly summary: ResultsSummary;
+  readonly revealed: boolean;
+  readonly enterInitials: NormalizedRect;
+  readonly nextPlayer: NormalizedRect;
+}
+
+export interface ResultsSceneHandle {
+  readonly scene: Scene;
+  debugView(): ResultsDebugView | null;
+}
+
+function emptySummary(): ResultsSummary {
+  return summarizeRun(createRunState(0));
+}
+
+function statValuesFor(summary: ResultsSummary): readonly string[] {
+  return [
+    summary.bestReactionMs === null ? '--' : `${summary.bestReactionMs} ms`,
+    summary.medianReactionMs === null ? '--' : `${summary.medianReactionMs} ms`,
+    `${summary.accuracyPct}%`,
+    String(summary.bestFlickStreak),
+    `${summary.trackCoveragePct}%`,
+  ];
+}
+
+function nextRankTextFor(summary: ResultsSummary): string {
+  const next = nextRankMinScore(summary.totalScore);
+  return next === null ? 'TOP OF THE SKY' : `NEXT RANK AT ${next}`;
+}
+
+function easeOutCubic(value: number): number {
+  const clamped = Math.min(1, Math.max(0, value));
+  const inverse = 1 - clamped;
+  return 1 - inverse * inverse * inverse;
+}
+
+export function createResultsScene(
+  context: CanvasRenderingContext2D,
+  options: ResultsSceneOptions,
+): ResultsSceneHandle {
   const backdrop = createSkyBackdrop(context);
+  const idle = createIdleTimer();
   let machineRef: SceneMachine | null = null;
-  let elapsed = 0;
-  let score = 0;
+  let active = false;
   let width = 0;
   let height = 0;
-  let titleFont = '';
-  let scoreFont = '';
-  let labelFont = '';
+  let time = 0;
+  let rankReveal = 0;
+  let fanfarePlayed = false;
+  let summary: ResultsSummary = emptySummary();
+  let proBenchmarks: ProBenchmarks | null = null;
+  let proLines: readonly string[] = [];
+  let statValues: readonly string[] = EMPTY_STAT_VALUES;
+  let scoreText = '0';
+  let rankMetaText = '';
+  let nextRankText = '';
+  let seedText = 'Seed 0';
 
-  return {
+  let scoreLabelFont = '';
+  let scoreFont = '';
+  let rankFont = '';
+  let rankMetaFont = '';
+  let statLabelFont = '';
+  let statValueFont = '';
+  let cardTitleFont = '';
+  let chipFont = '';
+  let proLineFont = '';
+  let buttonFont = '';
+  let footerFont = '';
+  let seedFont = '';
+  let panelRadius = 0;
+
+  let statsRect: PixelRect = makeRect(0, 0, 0, 0);
+  let proRect: PixelRect = makeRect(0, 0, 0, 0);
+  let chipRect: PixelRect = makeRect(0, 0, 0, 0);
+  let enterRect: PixelRect = makeRect(0, 0, 0, 0);
+  let nextRect: PixelRect = makeRect(0, 0, 0, 0);
+
+  function resetRunDisplay(): void {
+    summary = emptySummary();
+    proBenchmarks = null;
+    proLines = [];
+    statValues = EMPTY_STAT_VALUES;
+    scoreText = '0';
+    rankMetaText = '';
+    nextRankText = '';
+    seedText = 'Seed 0';
+  }
+
+  const scene: Scene = {
     id: 'results',
     enter(machine) {
       machineRef = machine;
-      elapsed = 0;
+      active = true;
+      time = 0;
+      rankReveal = 0;
+      fanfarePlayed = false;
+      idle.reset();
       const run = machine.run();
-      score = run === null ? 0 : run.score;
+      summary = summarizeRun(run ?? createRunState(0));
+      scoreText = summary.totalScore.toLocaleString('en-US');
+      statValues = statValuesFor(summary);
+      rankMetaText = `RANK ${summary.rankIndex + 1} OF ${RANK_TITLES.length}`;
+      nextRankText = nextRankTextFor(summary);
+      seedText = `Seed ${summary.seed}`;
+      proBenchmarks = options.proProvider.load();
+      proLines = proBenchmarkLines(proBenchmarks);
     },
     exit() {
       machineRef = null;
-      elapsed = 0;
+      active = false;
+      idle.reset();
+      time = 0;
+      rankReveal = 0;
+      fanfarePlayed = false;
+      resetRunDisplay();
+      options.audio.stopAll();
     },
     resize(nextWidth, nextHeight) {
       width = nextWidth;
       height = nextHeight;
       backdrop.resize(width, height);
-      titleFont = font(800, height * 0.1);
-      scoreFont = font(800, height * 0.16);
-      labelFont = font(600, height * 0.035);
+      if (width <= 0 || height <= 0) {
+        return;
+      }
+      scoreLabelFont = font(700, height * 0.028);
+      scoreFont = font(800, height * 0.125);
+      rankFont = font(800, height * 0.075);
+      rankMetaFont = font(600, height * 0.026);
+      statLabelFont = font(500, height * 0.028);
+      statValueFont = font(700, height * 0.032);
+      cardTitleFont = font(700, height * 0.024);
+      chipFont = font(600, height * 0.026);
+      proLineFont = font(500, height * 0.018);
+      buttonFont = font(700, height * 0.03);
+      footerFont = font(500, height * 0.0185);
+      seedFont = font(500, height * 0.0165);
+      panelRadius = Math.min(width, height) * 0.02;
+
+      statsRect = makeRect(width * 0.48, height * 0.12, width * 0.46, height * 0.47);
+      proRect = makeRect(width * 0.48, height * 0.62, width * 0.46, height * 0.15);
+      enterRect = makeRect(width * 0.17, height * 0.805, width * 0.3, height * 0.085);
+      nextRect = makeRect(width * 0.53, height * 0.805, width * 0.3, height * 0.085);
+
+      context.save();
+      context.font = chipFont;
+      const chipTextWidth = context.measureText(PRO_COMING_SOON_TEXT).width;
+      context.restore();
+      const chipHeight = height * 0.058;
+      const chipWidth = chipTextWidth + height * 0.05;
+      chipRect = makeRect(
+        proRect.x + (proRect.w - chipWidth) / 2,
+        proRect.y + proRect.h * 0.68 - chipHeight / 2,
+        chipWidth,
+        chipHeight,
+      );
     },
     update(dtSeconds) {
-      elapsed += dtSeconds;
-      if (elapsed >= RESULTS_IDLE_SECONDS && machineRef !== null) {
+      if (!active) {
+        return;
+      }
+      time += dtSeconds;
+      idle.update(dtSeconds);
+      if (rankReveal < 1) {
+        rankReveal = Math.min(1, rankReveal + dtSeconds / RANK_REVEAL_SECONDS);
+        if (!fanfarePlayed && rankReveal >= 0.12) {
+          fanfarePlayed = true;
+          options.audio.rankFanfare();
+        }
+      }
+      if (idle.expired(RESULTS_IDLE_SECONDS) && machineRef !== null) {
         machineRef.transition('attract');
       }
     },
     render(ctx) {
-      if (width <= 0 || height <= 0) {
+      if (!active || width <= 0 || height <= 0) {
         return;
       }
       backdrop.paint(ctx);
+
+      const leftCenterX = width * 0.24;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = titleFont;
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(125, 211, 252, 0.8)';
-      ctx.shadowBlur = height * 0.03;
-      ctx.fillText('Run complete', width / 2, height * 0.32);
-      ctx.shadowBlur = 0;
+      ctx.font = scoreLabelFont;
+      ctx.fillStyle = SKY_MUTED;
+      ctx.fillText('TOTAL SCORE', leftCenterX, height * 0.105);
+
       ctx.font = scoreFont;
-      ctx.fillStyle = '#e6f2ff';
-      ctx.fillText(String(score), width / 2, height * 0.52);
-      ctx.font = labelFont;
-      ctx.fillStyle = 'rgba(230, 242, 255, 0.8)';
-      ctx.fillText('Click to continue', width / 2, height * 0.74);
-    },
-    pointerDown() {
-      if (machineRef !== null) {
-        machineRef.transition('initials');
+      ctx.fillStyle = SKY_TEXT;
+      ctx.shadowColor = 'rgba(125, 211, 252, 0.55)';
+      ctx.shadowBlur = height * 0.018;
+      ctx.fillText(scoreText, leftCenterX, height * 0.22);
+      ctx.shadowBlur = 0;
+
+      const reveal = easeOutCubic(rankReveal);
+      const scale = 0.72 + 0.28 * reveal + Math.sin(rankReveal * Math.PI) * 0.05;
+      const glowPulse = 0.85 + 0.15 * Math.sin(time * 2.6);
+      const glowBlur = height * (0.012 + 0.045 * reveal) * glowPulse;
+      const revealAlpha = Math.min(1, rankReveal * 2.5);
+      ctx.save();
+      ctx.translate(leftCenterX, height * 0.36);
+      ctx.scale(scale, scale);
+      ctx.font = rankFont;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = summary.rankTitle === 'Cloud 9' ? '#fde68a' : SKY_WHITE;
+      ctx.shadowColor = 'rgba(125, 211, 252, 0.9)';
+      ctx.shadowBlur = glowBlur;
+      ctx.globalAlpha = revealAlpha;
+      ctx.fillText(summary.rankTitle, 0, 0);
+      ctx.restore();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = rankMetaFont;
+      ctx.fillStyle = SKY_TEXT;
+      ctx.globalAlpha = revealAlpha;
+      ctx.fillText(rankMetaText, leftCenterX, height * 0.43);
+      ctx.fillStyle = SKY_MUTED;
+      ctx.fillText(nextRankText, leftCenterX, height * 0.475);
+      ctx.globalAlpha = 1;
+
+      drawPanel(ctx, statsRect, panelRadius);
+      const statsPadX = statsRect.w * 0.07;
+      ctx.textBaseline = 'middle';
+      ctx.font = cardTitleFont;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = SKY_ACCENT;
+      ctx.fillText('RUN STATS', statsRect.x + statsPadX, statsRect.y + statsRect.h * 0.075);
+      for (let i = 0; i < STAT_LABELS.length; i += 1) {
+        const label = STAT_LABELS[i];
+        const value = statValues[i];
+        if (label === undefined || value === undefined) {
+          continue;
+        }
+        const rowY = statsRect.y + statsRect.h * (0.2 + i * 0.165);
+        ctx.font = statLabelFont;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = SKY_MUTED;
+        ctx.fillText(label, statsRect.x + statsPadX, rowY);
+        ctx.font = statValueFont;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = SKY_WHITE;
+        ctx.fillText(value, statsRect.x + statsRect.w - statsPadX, rowY);
       }
+
+      drawPanel(ctx, proRect, panelRadius);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = cardTitleFont;
+      ctx.fillStyle = SKY_ACCENT;
+      ctx.fillText('BEAT THE PRO', proRect.x + statsPadX, proRect.y + proRect.h * 0.14);
+      if (proLines.length === 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(chipRect.x, chipRect.y, chipRect.w, chipRect.h, chipRect.h / 2);
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.16)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = SKY_ACCENT;
+        ctx.stroke();
+        ctx.font = chipFont;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = SKY_WHITE;
+        ctx.fillText(PRO_COMING_SOON_TEXT, chipRect.x + chipRect.w / 2, chipRect.y + chipRect.h / 2);
+        ctx.restore();
+      } else {
+        ctx.font = proLineFont;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = SKY_TEXT;
+        const lineStart = proRect.y + proRect.h * 0.32;
+        const lineStep = proRect.h * 0.125;
+        for (let i = 0; i < proLines.length && i < 6; i += 1) {
+          const line = proLines[i];
+          if (line !== undefined) {
+            ctx.fillText(line, proRect.x + statsPadX, lineStart + i * lineStep);
+          }
+        }
+      }
+
+      drawActionButton(ctx, enterRect, RESULTS_ENTER_LABEL, 'primary', buttonFont, panelRadius);
+      drawActionButton(ctx, nextRect, RESULTS_NEXT_LABEL, 'secondary', buttonFont, panelRadius);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = footerFont;
+      ctx.fillStyle = '#0b2f66';
+      ctx.fillText(GRID_ATTRIBUTION, width / 2, height * 0.944);
+      ctx.font = seedFont;
+      ctx.fillStyle = 'rgba(4, 18, 43, 0.78)';
+      ctx.fillText(seedText, width / 2, height * 0.972);
+    },
+    pointerDown(point) {
+      idle.reset();
+      if (machineRef === null) {
+        return;
+      }
+      if (containsPoint(enterRect, point.x, point.y)) {
+        machineRef.transition('initials');
+        return;
+      }
+      if (containsPoint(nextRect, point.x, point.y)) {
+        machineRef.transition('attract');
+      }
+    },
+    pointerMove() {
+      idle.reset();
+    },
+    pointerUp() {
+      idle.reset();
+    },
+  };
+
+  return {
+    scene,
+    debugView() {
+      if (!active) {
+        return null;
+      }
+      return {
+        summary,
+        revealed: rankReveal >= 1,
+        enterInitials: normalizeRect(enterRect, width, height),
+        nextPlayer: normalizeRect(nextRect, width, height),
+      };
     },
   };
 }

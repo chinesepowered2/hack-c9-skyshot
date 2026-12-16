@@ -89,6 +89,15 @@ Milestone summaries are added here as the build progresses.
 - Conductor gate: lint_files over the 20 changed/new TS files, 0 findings; reformat_file passes
   now reach a fixed point (third pass byte-identical), .editorconfig style stable.
 
+### 2026-12-16 Milestone 4 (results flow + benchmarks, Junie tasks 6, 4)
+- Junie's in-loop get_file_problems: clean on all 18 changed TS files (task 6b); task 4 changed
+  only Python, honestly reported as outside the WebStorm project (Qodana python-community in CI
+  covers it instead).
+- Conductor gate: lint_files 0 findings, reformat second pass byte-identical.
+- Step-cap recurrence on a fresh session (6a) confirmed the recovery playbook: resume with
+  --session-id + --resume and a no-re-exploration prompt; new task prompts now include explicit
+  read-once file lists. fps re-measured after the CPU-sharing corpus run: 59.4 fps, p95 0.2 ms.
+
 ## Inspections and formatting policy
 
 TypeScript is inspected with WebStorm (Rider's TS support is the same platform, but the

@@ -2,6 +2,27 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Milestone 4: results flow + GRID benchmarks (Junie tasks 6, 4)
+- Results screen: animated rank reveal on the Haze..Cloud 9 sky scale with fanfare, five stat
+  rows from the run records, Beat the Pro seam (null provider shows "coming soon", no fake
+  numbers), ENTER INITIALS / NEXT PLAYER, 15 s idle auto-reset, GRID attribution footer.
+  Initials: mouse-only A-Z grid, profanity shake block, CONFIRM gated on 3 letters, honest
+  persistence banners (no-op sink says "GG!", never claims a save). ScoreSink + RankToday seam
+  ready for IndexedDB.
+- Task 6a hit the step cap re-reading files (second occurrence); the resumed-session recovery
+  worked again (302 s). Fresh-session task prompts now carry explicit read-once file lists.
+- GRID pipeline (task 4): 833 series streamed in 21 m 48 s -> 12 KB of aggregates. Americans
+  rifle duels: 52.9% single-tick instakills, nonzero median 270 ms; trade rate 24.4% (median
+  1.36 s); first-kill median 24.8 s. GC 688 series used / 39 invalid feeds skipped. Cloud9:
+  19 series, Cloud9 GC: 9. No names/ids anywhere (regex-verified).
+- Verification beyond unit tests: conductor's independent golden implementation matched the
+  pipeline per-event on duels/first kills; the only diff was one legitimate 0 ms simultaneous
+  trade the golden excluded (documented in methodology). Flick angle: 4.8% coverage over
+  14348 engagement starts, verdict unsound, number NOT shipped (idea.md requires the verdict
+  either way; report carries it).
+- Qodana Community for Python added to CI scoped to tools/benchmarks (qodana-js still needs a
+  paid token, owner item). 108 unit + 4 e2e green, IDE 0 findings, reformat fixed point.
+
 ## 2026-12-16 Milestone 3: Reaction + Track + the full 60 s run (Junie task 5)
 - The full booth run is playable end to end: attract, intro card, Flick 20 s, Reaction 20 s
   (rng wait 0.8-2.2 s, false starts penalized, big color-graded ms readout), Track 20 s
