@@ -5,8 +5,9 @@ esports moment. Three aim drills (Flick, Reaction, Track), one score, a nine-ran
 instant pro comparison from real GRID match data, and a live leaderboard on a second screen.
 Fans play while they queue, fully offline, with zero staff needed between players.
 
-**Measured, not promised:** 500/500 consecutive simulated runs passed with zero console errors,
-minimum 59.6 fps, a flat memory profile (0.01 MB growth per 100 runs) and 7.5 ms average input
+**Measured, not promised:** 500/500 consecutive simulated runs on the final build passed with
+zero console errors, minimum 59.6 fps, a flat memory profile (no measurable heap growth across
+the run) and 7.6 ms average input
 latency ([soak report](docs/soak-report.md)). 137 unit tests, 11 end-to-end specs and 56 pipeline
 tests run in CI on every push.
 

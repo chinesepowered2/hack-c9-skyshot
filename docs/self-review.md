@@ -1,7 +1,7 @@
 # Self review: Sky Shot against the judging criteria
 
-Checkpoint review after the twelve build milestones, written while the final 500-run soak
-re-runs on the final balance. Method: a dedicated read-only review-agent session
+Checkpoint review after the twelve build milestones and the final 500-run soak on the final
+balance, written before the media pass. Method: a dedicated read-only review-agent session
 (docs/review.md), the conductor's independent full-suite reruns at every milestone, measured
 soak data (docs/soak-report.md) and direct evidence for every claim below. Scores out of 10.
 The weakest criterion is fixed first, per the brief.
@@ -40,9 +40,9 @@ audience is a fan who has sixty seconds and a mouse or a thumb. The solution add
 end to end: the attract loop sells the game to the queue, a run needs no explanation beyond
 the on-screen drill instructions, the second screen turns waiting into spectating, and the
 operator panel plus offline PWA means no staff babysitting. Endurance is demonstrated, not
-claimed: 500 consecutive full runs on the production build with zero failures, zero console
-errors and flat memory (first soak passed 500/500; the final-balance rerun is in flight and
-its numbers will be reconciled into this doc and the report before delivery).
+claimed: 500 consecutive full runs on the final production build with zero failures, zero
+console errors and flat memory (500/500, fps min 59.6, input latency avg 7.6 ms, heap slope
+-0.00 MB per 100 runs, board untouched in all 500 probes).
 Points off: no real booth deployment yet. Deployment is owner-side and fully prepared:
 docs/deploy.md, docs/booth-guide.md, kiosk flags verified on a real Chrome.
 
@@ -63,8 +63,8 @@ exact narration lines (demo/script.md) with every spoken number verified against
 shipped aggregates, raw footage banked (live Junie terminal, corpus streaming, soak
 progress). Missing at this checkpoint: the final demo video, the vertical AI-workflow
 video, final screenshots of the final UI, and the live URL (owner-side deploy).
-Fix order, already scheduled: finish the final soak, capture all scenes on the final build
-at normal speed with the scripted cursor, record narration (ElevenLabs Jessica), burn
+Fix order, already scheduled: capture all scenes on the final build
+at normal speed with the scripted cursor, record narration (ElevenLabs Jessica, done), burn
 captions and verify them against a transcript of the render, cut both videos, ship them via
 a GitHub release, recapture docs/screenshots at 1920x1080, add the video line to the README
 top, and the live URL line once the owner deploys.

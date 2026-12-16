@@ -2,6 +2,19 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Final soak passed on the final balance (conductor run)
+- Full 500 runs, 2 workers, 4718.1 s: 500/500 passed on the shipped balance. Zero console
+  errors, fps min 59.6 / median 60.0, frame p50 0.21 ms p95 0.50 ms, worst single frame
+  69.2 ms, input latency avg 7.58 ms p95 19.4 ms, heap slope -0.00 MB per 100 runs (first
+  and last quartile means both 4.6 MB, max 5.4 MB), board pollution 0/500, sessionsPlayed
+  +500 exactly. docs/soak-report.md now matches the shipped code.
+- Bot scores on the final balance: mean 5895, min 3759, max 8693 (the M8 pre-balance mean
+  was 4832), consistent with the M9 16-run sample and the intended Storm/Tempest bot
+  territory.
+- README, devpost and self-review figures reconciled to this report. Media capture
+  (screenshots, demo video, vertical AI-workflow video) started right after this run
+  released the CPU.
+
 ## 2026-12-16 Review pass complete (Junie task 12a/12b + conductor)
 - Dedicated read-only review session over the full diff: no high-severity defects. Game
   loop, scoring and style PASS; one accepted design note (seeded fast mode on production,
@@ -37,7 +50,7 @@ Newest first. Decisions, problems, what was verified.
   passed, 0 console errors, fps min 59.6 / median 60.0, frame p50 0.22 ms p95 0.50 ms,
   worst single frame 65.6 ms, input latency avg 7.51 ms p95 18.4 ms, heap slope 0.01 MB per
   100 runs (max 5.3 MB), board pollution 0/500, sessionsPlayed +500 exactly as expected.
-- Bot score distribution (current balance): mean 4832, min 2855, max 7270. Feeds the next
+- Bot score distribution (pre-balance build): mean 4832, min 2855, max 7270. Feeds the next
   balance task: track is underweighted, and rank calibration should keep Cloud 9 (10000)
   an excellent-run target after the fix.
 - Footage: live soak progress recorded during the conductor smoke (8/8 while recording,

@@ -22,9 +22,9 @@ results card asks if you can keep up.
 
 Built for an unattended booth day: fully offline after first load (service worker precache),
 PIN-locked operator panel with one-tap reset and CSV export, local-midnight day rollover,
-self-resetting idle flow, and a soak test of 500 consecutive simulated full runs: zero
-failures, zero console errors, minimum 59.6 fps, and a flat memory profile (0.01 MB growth
-per 100 runs, heap max 5.3 MB).
+self-resetting idle flow, and a soak test of 500 consecutive simulated full runs on the final
+build: zero failures, zero console errors, minimum 59.6 fps, and a flat memory profile
+(no measurable heap growth, heap max 5.4 MB).
 
 One coding agent wrote every feature (Junie, headless, on Fireworks Nexus), one conductor
 agent planned and verified every milestone, WebStorm and Rider inspected and formatted every

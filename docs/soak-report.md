@@ -1,6 +1,6 @@
 # Booth soak report
 
-Generated: 2026-12-16T05:14:20.524Z (UTC) by tools/soak/soak.mjs. Real measured numbers only.
+Generated: 2026-12-16T06:59:18.389Z (UTC) by tools/soak/soak.mjs. Real measured numbers only.
 
 Command: node tools/soak/soak.mjs --runs 500 --workers 2
 Full run command: pnpm test:soak -- --runs 500 --workers 2
@@ -19,20 +19,20 @@ Full run command: pnpm test:soak -- --runs 500 --workers 2
 
 | Metric | Value |
 | --- | --- |
-| Frame work p50 (median of per-run averages) | 0.22 ms |
+| Frame work p50 (median of per-run averages) | 0.21 ms |
 | Frame work p95 (p95 of per-run p95s) | 0.50 ms |
-| Frame work max (worst single frame) | 65.60 ms |
+| Frame work max (worst single frame) | 69.20 ms |
 | FPS min | 59.6 |
 | FPS median | 60.0 |
 | FPS mean | 59.9 |
-| Input latency avg (mean of per-run averages) | 7.51 ms |
-| Input latency p95 (p95 of per-run p95s) | 18.40 ms |
+| Input latency avg (mean of per-run averages) | 7.58 ms |
+| Input latency p95 (p95 of per-run p95s) | 19.40 ms |
 | JS heap at attract, first quartile mean | 2.0 MB |
 | JS heap at results, first quartile mean | 4.6 MB |
 | JS heap at results, last quartile mean | 4.6 MB |
-| JS heap max | 5.3 MB |
-| Heap trend (linear fit) | 0.01 MB per 100 runs |
-| Wall time total | 4719.6 s |
+| JS heap max | 5.4 MB |
+| Heap trend (linear fit) | -0.00 MB per 100 runs |
+| Wall time total | 4718.1 s |
 | Wall time per run, mean | 18.9 s |
 | Console errors + pageerrors | 0 |
 | Failed runs | 0 |
@@ -53,9 +53,9 @@ Full run command: pnpm test:soak -- --runs 500 --workers 2
 ## Bot behavior (means per completed run)
 
 - Flick clicks: 17.2 (deliberate misses 1.7)
-- Reaction clicks: 5.7 (false starts 0.5)
+- Reaction clicks: 5.7 (false starts 0.6)
 - Track hold drops: 2.0
-- Score: mean 4832, min 2855, max 7270
+- Score: mean 5895, min 3759, max 8693
 - sessionsPlayed increments observed: 500 (expected 500 from completed runs)
 
 ## Failures
@@ -70,4 +70,4 @@ Per run the harness records the app frameStats window (600-frame rolling buffer:
 
 ## Interpretation
 
-Frame pacing held up under 2 parallel headless workers: the worst per-run average fps was 59.6 and the worst single frame cost 65.60 ms. Heap shows no upward growth signal: the linear fit moves 0.01 MB per 100 runs, and first versus last quartile means at results are 4.6 MB and 4.6 MB. Console errors and pageerrors across all 500 runs: 0. Failed runs: 0. Fast-run board pollution detected by the IndexedDB probes: none. Caveats: these numbers come from headless Chromium on a 4 vCPU VM with software rendering, 2 pages in parallel, and 4x time compression. Booth hardware, a real display and one player at a time will behave differently, so treat this as an endurance and correctness proof, not a frame-rate prediction for the booth.
+Frame pacing held up under 2 parallel headless workers: the worst per-run average fps was 59.6 and the worst single frame cost 69.20 ms. Heap shows no upward growth signal: the linear fit moves -0.00 MB per 100 runs, and first versus last quartile means at results are 4.6 MB and 4.6 MB. Console errors and pageerrors across all 500 runs: 0. Failed runs: 0. Fast-run board pollution detected by the IndexedDB probes: none. Caveats: these numbers come from headless Chromium on a 4 vCPU VM with software rendering, 2 pages in parallel, and 4x time compression. Booth hardware, a real display and one player at a time will behave differently, so treat this as an endurance and correctness proof, not a frame-rate prediction for the booth.
