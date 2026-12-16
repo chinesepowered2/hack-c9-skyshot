@@ -2,6 +2,22 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Milestone 8: 500-run booth soak passed (Junie task 9a/9b + conductor run)
+- tools/soak/soak.mjs: production-build harness, own preview on 4179, human-ish seeded bots
+  through the debug seams only, per-run assertions (11 reset-leak checks, seed echo, fps
+  floor, zero console errors, IndexedDB/localStorage signatures unchanged, test-run flag).
+- Conductor ran the full 500 runs, 2 workers, 4719.6 s total (18.9 s/run at 4x): 500/500
+  passed, 0 console errors, fps min 59.6 / median 60.0, frame p50 0.22 ms p95 0.50 ms,
+  worst single frame 65.6 ms, input latency avg 7.51 ms p95 18.4 ms, heap slope 0.01 MB per
+  100 runs (max 5.3 MB), board pollution 0/500, sessionsPlayed +500 exactly as expected.
+- Bot score distribution (current balance): mean 4832, min 2855, max 7270. Feeds the next
+  balance task: track is underweighted, and rank calibration should keep Cloud 9 (10000)
+  an excellent-run target after the fix.
+- Footage: live soak progress recorded during the conductor smoke (8/8 while recording,
+  fps min 58.4 even with the encoder running), banked for the AI-workflow video.
+- Task 9 attempt history: 9a burned its step budget re-reading scenes (logged), 9b resumed
+  with a zero-exploration prompt and finished in ~9 minutes including two smoke runs.
+
 ## 2026-12-16 Milestone 7: operator panel + offline PWA (Junie task 8)
 - Operator panel: 3 s corner hold opens (mid-run open safely aborts to attract), 4-digit PIN
   stored as salted SHA-256 with constant-time compare, event name, per-entry delete, reset

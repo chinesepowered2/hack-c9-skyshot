@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:soak": "node tools/soak/soak.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
