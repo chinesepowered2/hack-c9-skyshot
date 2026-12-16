@@ -161,9 +161,9 @@ describe('pro benchmark provider', () => {
     const copy = buildProResultsCopy(benchmarks, 360);
     expect(copy.headline).toBe('Pros end 53% of rifle duels in one shot.');
     expect(copy.detail).toBe('The rest are settled in about 0.27 s.');
-    expect(copy.reactionLine).toBe('Your median reaction click: 360 ms');
+    expect(copy.reactionLine).toBe('Your typical reaction click: 360 ms');
     expect(copy.note).toBe(PRO_STANDING_NOTE);
-    expect(copy.tradeLine).toBe('Trades: 24% within 1.4 s median.');
+    expect(copy.tradeLine).toBe('24% of pro kills get traded, usually within 1.4 s.');
     expect(buildProAttractLine(benchmarks)).toBe(
       '53% of pro rifle duels end in one shot. Can you?',
     );

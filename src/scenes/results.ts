@@ -28,7 +28,7 @@ export const NOT_PERSISTED_NOTE = 'Scores not persisted on this device';
 
 const STAT_LABELS: readonly string[] = [
   'Best reaction',
-  'Median reaction',
+  'Typical reaction',
   'Accuracy',
   'Best flick streak',
   'Track coverage',

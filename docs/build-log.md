@@ -2,6 +2,23 @@
 
 Newest first. Decisions, problems, what was verified.
 
+## 2026-12-16 Milestone 9: score balance + copy polish (Junie task 11)
+- Track scoring is now a coverage-quality curve: round(2500 * (onTargetMs / 20000)^2).
+  Full hold 2500, 80% coverage 1600, 95% 2256: sustained smooth tracking is rewarded
+  superlinearly, and track finally matters next to flick/reaction (~4000-5000 practical
+  ceilings each).
+- Rank ladder rechecked against the new distribution and kept: verified with a 16-run soak
+  sample, bot mean moved 4832 -> 6223 (min 4393, max 7819), so Storm/Tempest is strong-bot
+  territory and Cloud 9 (10000) stays an excellent human run. Scale doc in ranks.ts updated.
+- Copy: trade line now "24% of pro kills get traded, usually within 1.4 s.", "Your typical
+  reaction click", results label "Typical reaction". No jargon or em dashes left in UI copy.
+- The conductor's 500-run soak report was protected during Junie's sample runs (backup and
+  restore, zero diff verified). The full soak will be re-run on the final build after the
+  review pass so the shipped report matches the shipped code.
+- Verification: 137 unit + 11 e2e green in conductor rerun, IDE 0 findings on all 7 changed
+  files, reformat no-op. One transient operator-spec timing flake investigated: passed
+  standalone and in both full runs.
+
 ## 2026-12-16 Milestone 8: 500-run booth soak passed (Junie task 9a/9b + conductor run)
 - tools/soak/soak.mjs: production-build harness, own preview on 4179, human-ish seeded bots
   through the debug seams only, per-run assertions (11 reset-leak checks, seed echo, fps

@@ -174,8 +174,9 @@ test('results -> initials -> confirm -> attract', async ({ page }) => {
   expect(resultsView.proBucket).toBe('americas');
   expect(resultsView.proCopy?.headline ?? '').toContain('53%');
   expect(resultsView.proCopy?.detail ?? '').toContain('0.27 s');
-  expect(resultsView.proCopy?.tradeLine ?? '').toContain('24%');
-  expect(resultsView.proCopy?.tradeLine ?? '').toContain('1.4 s');
+  expect(resultsView.proCopy?.tradeLine ?? '').toContain('24% of pro kills get traded');
+  expect(resultsView.proCopy?.tradeLine ?? '').toContain('usually within 1.4 s');
+  expect(resultsView.proCopy?.reactionLine ?? '').toContain('Your typical reaction click');
   expect(resultsView.proCopy?.note ?? '').toContain('Duel time is not reaction time');
   expect(JSON.stringify(resultsView.proCopy ?? {}).toLowerCase()).not.toContain('coming soon');
   await page.screenshot({ path: 'test-results/results-pro-americas.png' });
@@ -202,8 +203,8 @@ test('results -> initials -> confirm -> attract', async ({ page }) => {
   }
   expect(c9View.proCopy?.headline ?? '').toContain('51%');
   expect(c9View.proCopy?.detail ?? '').toContain('0.27 s');
-  expect(c9View.proCopy?.tradeLine ?? '').toContain('25%');
-  expect(c9View.proCopy?.tradeLine ?? '').toContain('1.3 s');
+  expect(c9View.proCopy?.tradeLine ?? '').toContain('25% of pro kills get traded');
+  expect(c9View.proCopy?.tradeLine ?? '').toContain('usually within 1.3 s');
   await page.screenshot({ path: 'test-results/results-pro-c9.png' });
   await expect(page.locator('#scene-label')).toHaveText('results');
   await clickNormalized(

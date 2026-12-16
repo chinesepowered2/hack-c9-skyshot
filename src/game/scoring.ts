@@ -1,6 +1,7 @@
 import type { RunState } from '../engine/scenes';
 import type { RankTitle } from './ranks';
 import { rankForScore, rankIndexForScore } from './ranks';
+import { TRACK_DURATION_MS } from './track-path';
 
 export const FLICK_BASE_POINTS = 100;
 export const FLICK_SPEED_BONUS_MAX = 100;
@@ -17,7 +18,8 @@ export const REACTION_MISS_PENALTY = 20;
 export const REACTION_FALSE_START_PENALTY = 50;
 export const REACTION_FAST_GRADE_MS = 250;
 export const REACTION_OK_GRADE_MS = 400;
-export const TRACK_POINTS_PER_SECOND = 10;
+export const TRACK_MAX_POINTS = 2500;
+export const TRACK_SCORE_CURVE_POWER = 2;
 export const TRACK_RING_FILL_MS = 500;
 
 function clamp(value: number, min: number, max: number): number {
@@ -155,13 +157,16 @@ export function medianReactionMs(values: readonly number[]): number {
 }
 
 /**
- * Track points: 10 points per second on target, rounded once at the end.
+ * Track points: coverage fraction of the 20 s window raised to
+ * TRACK_SCORE_CURVE_POWER, scaled to TRACK_MAX_POINTS and rounded once at the
+ * end. Sustained on-target time near full coverage earns superlinear rewards.
  */
 export function trackScore(onTargetMs: number): number {
   if (!Number.isFinite(onTargetMs) || onTargetMs <= 0) {
     return 0;
   }
-  return Math.round((onTargetMs / 1000) * TRACK_POINTS_PER_SECOND);
+  const coverage = clamp(onTargetMs / TRACK_DURATION_MS, 0, 1);
+  return Math.round(TRACK_MAX_POINTS * coverage ** TRACK_SCORE_CURVE_POWER);
 }
 
 export function trackCoverage(onTargetMs: number, totalHeldMs: number): number {

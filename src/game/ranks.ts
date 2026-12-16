@@ -29,11 +29,13 @@ export interface RankThreshold {
 /**
  * Booth score scale (total run score).
  *
+ * With track scored on a coverage curve (up to 2500 for a near-perfect hold),
+ * a first-timer who lands a few hits reaches Mist or Cirrus (400 to 1600).
  * A solid casual run (about 12 flick hits, a handful of reaction hits and
- * partial track coverage) lands around 2500 to 4000, which is Cumulus to
- * Nimbus, the middle of the scale. A strong booth regular reaches Storm or
- * Tempest around 5000 to 7500. Cloud 9 needs 10000: fast flicks with long
- * streaks, quick reactions on nearly every trial and high track coverage.
+ * half track coverage) lands around 3500 to 4500, which is Cumulus to
+ * Nimbus. A strong booth regular reaches Storm or Tempest around 5000 to
+ * 9000. Cloud 9 needs 10000: fast flicks with long streaks, quick reactions
+ * on nearly every trial and near-full track coverage.
  */
 export const RANK_THRESHOLDS: readonly RankThreshold[] = [
   { title: 'Haze', minScore: 0 },

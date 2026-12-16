@@ -132,11 +132,11 @@ export function buildProResultsCopy(
       : null;
   const reactionLine =
     medianReactionMs !== null && Number.isFinite(medianReactionMs)
-      ? `Your median reaction click: ${Math.round(medianReactionMs)} ms`
+      ? `Your typical reaction click: ${Math.round(medianReactionMs)} ms`
       : null;
   const tradeLine =
     data !== null && data.tradeRate !== null && data.tradeMedianMs !== null
-      ? `Trades: ${formatProPercent(data.tradeRate)} within ${formatProTradeSeconds(data.tradeMedianMs)} median.`
+      ? `${formatProPercent(data.tradeRate)} of pro kills get traded, usually within ${formatProTradeSeconds(data.tradeMedianMs)}.`
       : null;
   return {
     headline,

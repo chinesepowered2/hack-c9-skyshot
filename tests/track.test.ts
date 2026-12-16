@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../src/engine/rng';
-import { trackCoverage, trackScore } from '../src/game/scoring';
+import {
+  TRACK_MAX_POINTS,
+  TRACK_SCORE_CURVE_POWER,
+  trackCoverage,
+  trackScore,
+} from '../src/game/scoring';
 import {
   createTrackAccumulator,
   isPointerOnTarget,
@@ -148,19 +153,34 @@ describe('track accumulation', () => {
     expect(acc.totalHeldMs).toBeCloseTo(TRACK_DURATION_MS, 0);
     expect(acc.onTargetMs).toBeCloseTo(TRACK_DURATION_MS, 0);
     expect(trackCoverage(acc.onTargetMs, acc.totalHeldMs)).toBeCloseTo(1, 5);
-    expect(trackScore(acc.onTargetMs)).toBe(200);
+    expect(trackScore(acc.onTargetMs)).toBe(TRACK_MAX_POINTS);
   });
 });
 
 describe('track scoring', () => {
-  it('awards 10 points per second on target, rounded once', () => {
+  it('scales superlinearly with coverage of the window and caps at the ceiling', () => {
+    expect(TRACK_SCORE_CURVE_POWER).toBeGreaterThan(1);
     expect(trackScore(0)).toBe(0);
-    expect(trackScore(100)).toBe(1);
-    expect(trackScore(1000)).toBe(10);
-    expect(trackScore(1050)).toBe(11);
-    expect(trackScore(19_950)).toBe(200);
+    expect(trackScore(100)).toBe(Math.round(TRACK_MAX_POINTS * 0.005 ** 2));
+    expect(trackScore(1000)).toBe(6);
+    expect(trackScore(10_000)).toBe(625);
+    expect(trackScore(15_000)).toBe(1406);
+    expect(trackScore(TRACK_DURATION_MS)).toBe(TRACK_MAX_POINTS);
+    expect(trackScore(TRACK_DURATION_MS * 2)).toBe(TRACK_MAX_POINTS);
+    expect(trackScore(19_950)).toBe(2488);
     expect(trackScore(-500)).toBe(0);
     expect(trackScore(Number.NaN)).toBe(0);
+  });
+
+  it('rewards doubling coverage by more than double the points', () => {
+    const half = trackScore(TRACK_DURATION_MS / 2);
+    const threeQuarters = trackScore((TRACK_DURATION_MS * 3) / 4);
+    const quarter = trackScore(TRACK_DURATION_MS / 4);
+    expect(trackScore(TRACK_DURATION_MS)).toBeGreaterThan(threeQuarters);
+    expect(threeQuarters).toBeGreaterThan(half);
+    expect(half).toBeGreaterThan(quarter);
+    expect(half).toBeGreaterThan(quarter * 2);
+    expect(threeQuarters).toBeGreaterThan(half * 2);
   });
 
   it('computes coverage safely', () => {
