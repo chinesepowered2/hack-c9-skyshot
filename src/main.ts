@@ -1,0 +1,149 @@
+import './style.css';
+import { attachDebugTools } from './engine/devtools';
+import { createCanvasView } from './engine/canvas';
+import { attachInput } from './engine/input';
+import { GameLoop } from './engine/loop';
+import { SceneMachine } from './engine/scenes';
+import { parseSeedParam, randomSeed } from './engine/seed';
+import { createAttractScene } from './scenes/attract';
+import { createDrillStubScene } from './scenes/drill';
+import { createInitialsStubScene } from './scenes/initials';
+import { createIntroScene } from './scenes/intro';
+import { createResultsStubScene } from './scenes/results';
+
+const LONG_BLUR_MS = 30_000;
+const RECOVERY_THROTTLE_MS = 500;
+const VERSION = '0.1.0';
+
+const canvas = document.getElementById('game');
+if (!(canvas instanceof HTMLCanvasElement)) {
+  throw new Error('Missing #game canvas');
+}
+const sceneLabel = document.getElementById('scene-label');
+
+const view = createCanvasView(canvas);
+
+const fixedSeed = parseSeedParam(window.location.search);
+const seedProvider = fixedSeed === null ? randomSeed : (): number => fixedSeed;
+
+const machine = new SceneMachine({
+  scenes: [
+    createAttractScene(view.context),
+    createIntroScene(view.context),
+    createDrillStubScene(view.context),
+    createResultsStubScene(view.context),
+    createInitialsStubScene(view.context),
+  ],
+  seedProvider,
+  onTransition: (_from, to) => {
+    if (sceneLabel !== null) {
+      sceneLabel.textContent = to;
+    }
+  },
+});
+
+machine.resize(view.width(), view.height());
+view.onResize((width, height) => {
+  machine.resize(width, height);
+});
+machine.transition('attract');
+
+const loop = new GameLoop({
+  hooks: {
+    update: (dtSeconds) => {
+      machine.update(dtSeconds);
+    },
+    render: (alpha) => {
+      machine.render(view.context, alpha);
+    },
+  },
+});
+
+attachInput({
+  target: canvas,
+  handlers: {
+    pointerDown: (point) => {
+      machine.pointerDown(point);
+    },
+    pointerMove: (point) => {
+      machine.pointerMove(point);
+    },
+    pointerUp: (point) => {
+      machine.pointerUp(point);
+    },
+  },
+  rect: () => view.rect(),
+});
+
+let lastRecoveryMs = -Infinity;
+
+function recoverToAttract(reason: unknown): void {
+  const nowMs = performance.now();
+  if (nowMs - lastRecoveryMs < RECOVERY_THROTTLE_MS) {
+    return;
+  }
+  lastRecoveryMs = nowMs;
+  console.error('[sky-shot] runtime error, returning to attract', reason);
+  try {
+    machine.transition('attract');
+  } catch (recoveryError) {
+    console.error('[sky-shot] recovery failed', recoveryError);
+  }
+}
+
+window.addEventListener('error', (event) => {
+  recoverToAttract(event.error ?? event.message);
+});
+window.addEventListener('unhandledrejection', (event) => {
+  recoverToAttract(event.reason);
+});
+
+let awaySinceMs: number | null = null;
+
+function pauseLoop(): void {
+  awaySinceMs ??= performance.now();
+  loop.stop();
+}
+
+function resumeLoop(): void {
+  if (document.hidden) {
+    return;
+  }
+  if (awaySinceMs !== null) {
+    const awayMs = performance.now() - awaySinceMs;
+    awaySinceMs = null;
+    if (awayMs > LONG_BLUR_MS) {
+      machine.transition('attract');
+    }
+  }
+  if (!loop.isRunning()) {
+    loop.start();
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pauseLoop();
+  } else {
+    resumeLoop();
+  }
+});
+window.addEventListener('blur', () => {
+  pauseLoop();
+});
+window.addEventListener('focus', () => {
+  resumeLoop();
+});
+
+attachDebugTools({
+  scene: () => machine.current(),
+  seed: () => {
+    const run = machine.run();
+    return run === null ? null : run.seed;
+  },
+  fps: () => loop.frameStats().fps,
+  frameStats: () => loop.frameStats(),
+  version: VERSION,
+});
+
+loop.start();

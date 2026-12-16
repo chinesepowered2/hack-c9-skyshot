@@ -1,0 +1,75 @@
+# JetBrains tooling: how it was used
+
+Evidence trail for the JetBrains half of the hackathon. Junie's per-run log lives in
+docs/junie-log.md; Air usage in docs/air-usage.md. This file covers the IDEs and their MCP servers.
+
+## IDEs
+
+| Tool | Version | Role |
+| --- | --- | --- |
+| JetBrains Rider | 2026.3.1 (build 263) | Project IDE on the VM, hosts one MCP server for agent tooling |
+| WebStorm | 2026.3.1 (build 263.8311.213) | TypeScript inspections and formatting via MCP and CLI |
+| Junie CLI | 26.12.2 (4327.4) | Headless coding agent, Fireworks Nexus only (custom:nexus) |
+| Air CLI | 3.2.0 | Agent orchestration layer (login pending owner action) |
+
+Both IDEs run on free 30-day trials activated on the VM (valid through January 14, 2027),
+so the project builds without spending owner subscription seats. They run headless under
+Xvfb at 1920x1080 with software rendering; screenshots and clips for the videos are
+captured from the same sessions.
+
+## MCP servers (IDE > agent integration)
+
+Enabled via Settings > AI > MCP Server in both IDEs (security confirmation accepted).
+
+| Server | Endpoint | Protocol | Tools exposed |
+| --- | --- | --- | --- |
+| Rider | http://127.0.0.1:64342/stream (and /sse) | MCP streamable HTTP | 126 |
+| WebStorm | http://127.0.0.1:64542/stream (and /sse) | MCP streamable HTTP | 61 |
+
+Local connections are tokenless: the client sends the `IJ_MCP_SERVER_PROJECT_PATH`
+header naming the project root. Verified from a CLI MCP client on 2026-12-16T01:19Z with
+initialize + notifications/initialized + tools/list against both servers.
+
+Highlights actually used in this project (full call log below):
+
+- WebStorm: `get_file_problems` (per-file inspection findings), `lint_files`,
+  `reformat_file`, `get_project_modules`, `list_directory_tree`, `search_symbol`.
+- Rider: shared inspection/refactor tools, run configurations, terminal execution.
+
+## Junie wiring
+
+`~/.junie/mcp/mcp.json` (user scope on the VM, intentionally not committed) registers the
+servers with their project-path headers, so Junie can call IDE tools during tasks. Keeping
+this out of the repo means a judge's checkout never inherits dead localhost addresses.
+The IDE's Auto-Configure Junie button claimed success but did not modify the file, so the
+conductor maintains it directly (verified twice). With both servers registered Junie
+reported "Too many MCP tools (187)" (126 + 61), so Junie's config keeps WebStorm only
+(61 tools, the right set for this TS codebase); Rider stays available to the conductor.
+
+## Call log
+
+Every MCP call made by the conductor or verified for Junie is appended to
+`~/.capy/work/ide-mcp-calls.jsonl` on the VM (timestamp, port, method, tool, args).
+Milestone summaries are added here as the build progresses.
+
+### 2026-12-16 Stage 0
+- 01:19Z tools/list on Rider (64342): 126 tools.
+- 01:19Z tools/list on WebStorm (64542): 61 tools.
+
+### 2026-12-16 Milestone 1 (scaffold + engine, Junie task 1)
+- 01:25Z WebStorm `lint_files` over all 21 TS files (src, tests, e2e), min severity
+  warning: **0 findings**.
+- 01:26Z WebStorm `reformat_file` over the same files: first pass exposed a style clash
+  (IDE defaults are 4-space). Fixed by committing `.editorconfig` (2-space, single quotes,
+  brace spacing via ij_ properties). After IDE sync, a second `reformat_file` pass produced
+  a **zero-diff**: the IDE formatter is idempotent on the committed style.
+- Shared IDE config committed: `.editorconfig`, `.idea/` code style flag, Git mapping,
+  and the SkyShot inspection profile.
+
+## Inspections and formatting policy
+
+TypeScript is inspected with WebStorm (Rider's TS support is the same platform, but the
+WebStorm profile is the canonical one for this JS/TS codebase). After each milestone the
+conductor runs IDE inspections over the changed files, fixes findings, and commits the
+shareable .idea files and the inspection profile. CI additionally runs Qodana Community
+for Python on tools/benchmarks (qodana-js needs a paid token, see docs/needs-user.md).

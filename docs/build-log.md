@@ -1,0 +1,66 @@
+# Build log
+
+Newest first. Decisions, problems, what was verified.
+
+## 2026-12-16 Milestone 1: scaffold + core engine (Junie task 1)
+- Junie task 1 (18 m 51 s, 154 Nexus calls) produced the full scaffold: Vite 7 + TypeScript strict
+  (noUncheckedIndexedAccess, exactOptionalPropertyTypes), ESLint strict-type-checked with bans on
+  `as` (except `as const`), `any` and non-null assertions, fixed-step 120 Hz loop with 100 ms delta
+  clamp and a 600-frame timing ring buffer, mulberry32 seeded RNG, scene machine
+  (attract/intro/drill/results/initials) with full run reset, coalesced pointer input, DPR-aware
+  canvas, error boundary back to attract, visibility/blur pause, ?seed= determinism.
+- Conductor verification (independent rerun): typecheck, lint, 38 unit tests, build, Playwright
+  smoke test all pass. Headless Chromium measured 60 fps with p95 frame work 0.3 ms at 1280x720.
+- WebStorm MCP quality gate: lint_files over all 21 TS files = 0 findings; reformat_file made
+  idempotent by committing .editorconfig (first pass had exposed 4-space IDE defaults; restored
+  and re-ran to zero diff). Details in docs/jetbrains.md.
+- Junie with both IDE MCP servers registered reported "Too many MCP tools (187)"; its config now
+  keeps WebStorm only (61 tools). Rider MCP remains for conductor calls.
+- pnpm 12 no longer reads the package.json pnpm field; build approvals live in pnpm-workspace.yaml
+  (allowBuilds: esbuild). Junie found and fixed this itself during install.
+
+## 2026-12-16 Stage 0 results (running notes)
+- Junie CLI 26.12.2 (4327.4) installed. `junie list-models` lists gemini-4-neon (plus many others); saved to
+  the build record. Owner instruction pins every run to custom:nexus, so Neon is listed but not used.
+- Nexus profile .junie/models/nexus.json created per brief (key stays an env reference). Smoke test task
+  (create .env.example) succeeded in 8 s via Fireworks: session-261216-003816-1gc0, model wire name "auto",
+  provider Custom, no JetBrains credits, no Anthropic model anywhere in the usage log.
+- Air CLI 3.2.0 installed. `air login` is a Bubble Tea TUI that hangs on terminals which do not answer its
+  capability queries (plain PTY, xterm under Xvfb); solved with a Python PTY driver (pyte) that answers
+  DECRQM/kitty queries. Login URL captured and posted at the top of docs/needs-user.md. Callback lands on
+  127.0.0.1:19515 on this VM, so the owner pastes the final address-bar URL back and we feed it to the CLI.
+- Rider 2026.3.1 and WebStorm 2026.3.1 installed under ~/ide. Xvfb :99 at 1920x1080 for headless GUI runs.
+- GRID data repo cloned next to the project (sparse val + meta, 857 val series, 815 MB compressed).
+  README.md and AGENTS.md read in full. Streaming only, never decompress to disk, aggregates only in git.
+- Qodana: qodana-js (JS/TS) needs a paid Qodana license (not part of All Products Pack). Per brief, the free
+  Qodana Community for Python linter will run in CI on tools/benchmarks/; noted in docs/needs-user.md.
+- JetBrains telemetry: Junie runs get --share-anonymous-statistics=false; IDE consent/statistics declined;
+  Fireworks Nexus keeps zero data retention (GRID license requirement).
+- IDE activation without owner login: Rider started a 30-day trial automatically; WebStorm's trial was
+  started from its Manage Licenses > Start trial tab. Both valid through January 14, 2027. The earlier
+  browser-login plan for the IDEs (and its URL in needs-user.md) is retired.
+- IDE MCP servers enabled in both IDEs (Settings > AI > MCP Server > Enable, security confirm accepted).
+  Rider serves http://127.0.0.1:64342/stream, WebStorm http://127.0.0.1:64542/stream (/sse also available).
+  The requested port 64342 was taken by Rider, so WebStorm fell back to 64542. Local clients connect
+  tokenless with only the IJ_MCP_SERVER_PROJECT_PATH header identifying the project. Verified from a CLI
+  MCP client: initialize + notifications/initialized + tools/list on both servers (Rider exposes .NET and
+  Unreal toolchains plus the shared set; WebStorm exposes lint_files, get_file_problems, reformat_file,
+  rename_refactoring, run configurations, and the shared set). Call log: docs/jetbrains.md.
+- Junie MCP wiring lives in user scope (~/.junie/mcp/mcp.json) with rider and webstorm entries, never in
+  the repo, so a judge's checkout never inherits dead server addresses. The IDE's Auto-Configure Junie
+  button reported success but did not rewrite the file (verified twice by mtime + content), so the
+  conductor writes the config directly.
+- Both IDEs render correctly headless only with software rendering (-Dskiko.renderApi=SOFTWARE plus
+  java2d flags); consent pref files and vmoptions flags boot them straight into the project without
+  dialogs (trust-all, privacy policy accepted, no splash).
+
+## 2026-12-16 Stage 0: environment and tooling
+- Owner instruction overrides idea.md default: **Fireworks Nexus only** for Junie (custom:nexus), from the first run.
+  No JetBrains credits will be spent on model calls; JUNIE_API_KEY is removed from Junie's environment on every run
+  (env -u JUNIE_API_KEY) so built-in helper models cannot use JetBrains AI either.
+- VM: Ubuntu 24.04, 4 vCPU, 16 GB RAM (15.6 GiB reported), 57 GB free disk. Node v24.22.3, pnpm 12.11.2,
+  git 2.56.1, gh 2.106.1 (logged in as chinesepowered2). Python 3.13.16 installed via uv 0.13.4.
+- Network checks: github.com, registry.npmjs.org, download.jetbrains.com, junie.jetbrains.com,
+  plugins.jetbrains.com, api.fireworks.ai, api.elevenlabs.io all reachable.
+- Repo checkout at /workspace/hack-c9-skyshot with ~/c9/hack-c9-skyshot symlink. Keys written to .env (chmod 600),
+  git check-ignore .env passes. Git identity set repo-locally to chinesepowered <22500229+chinesepowered@users.noreply.github.com>.
