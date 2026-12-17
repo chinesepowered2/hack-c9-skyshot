@@ -50,8 +50,9 @@ docs/booth-guide.md and kiosk flags verified on a real Chrome.
 ## Quality of the Idea: 8/10
 
 Aim trainers exist. What is different here: the bar is real. "Can you beat a pro" is backed
-by 275,998 professional kills across 833 in-scope GRID series, aggregated on the build
-machine with a published methodology and an independent cross-check, not a made-up number.
+by 833 in-scope GRID series (237,666 player kills in the largest circuit bucket), aggregated
+on the build machine with a published methodology and an independent cross-check, not a
+made-up number.
 The Cloud9 identity is the game's own ladder: the top rank is literally Cloud 9. The
 second-screen scoreboard makes a solo sixty-second game into a crowd moment.
 Points off: the core genre is established; the novelty is the honest pro-data benchmark and
