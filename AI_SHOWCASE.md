@@ -4,11 +4,12 @@ Sky Shot is a two-agent build: a conductor (planning, review, verification, docs
 Junie, JetBrains' coding agent, running headless on Fireworks Nexus for every application-code
 task. No human wrote the game code; the owner set direction and made the product calls.
 
-Watch it: the 47-second vertical build story is at
-https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/ai-workflow.mp4
+Watch it: the 47-second vertical build story (the bonus prize entry) is at
+https://www.youtube.com/watch?v=kw0vsXz-IPU
 and the full 2:34 game demo at
-https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/video.mp4
-(release v1.0.0, captions verified against transcripts of the renders).
+https://www.youtube.com/watch?v=2IKt5N1BUZM
+(captions verified against transcripts of the renders).
+Play the live build: https://hack-c9-skyshot.vercel.app
 
 ## The loop
 

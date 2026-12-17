@@ -43,8 +43,9 @@ operator panel plus offline PWA means no staff babysitting. Endurance is demonst
 claimed: 500 consecutive full runs on the final production build with zero failures, zero
 console errors and flat memory (500/500, fps min 59.6, input latency avg 7.6 ms, heap slope
 -0.00 MB per 100 runs, board untouched in all 500 probes).
-Points off: no real booth deployment yet. Deployment is owner-side and fully prepared:
-docs/deploy.md, docs/booth-guide.md, kiosk flags verified on a real Chrome.
+Points off: no real-event booth shakedown yet. The public build is live at
+https://hack-c9-skyshot.vercel.app; booth setup stays owner-side with docs/deploy.md,
+docs/booth-guide.md and kiosk flags verified on a real Chrome.
 
 ## Quality of the Idea: 8/10
 
@@ -58,15 +59,15 @@ the booth packaging, not a brand-new mechanic.
 
 ## Presentation: 8/10 after the media pass (was 5/10, the weakest, fixed first)
 
-Shipped: the 2:34 demo and the 0:47 vertical AI-workflow video, both on release v1.0.0 with
+Shipped: the 2:34 demo and the 0:47 vertical AI-workflow video, both public on YouTube with
 Jessica narration, real game audio, burned captions verified against faster-whisper
 transcripts of the final renders (ordered token match 99.4% horizontal, 100% vertical; the
 single residual is the ASR hearing "e-sports" for "esports", confirmed by hand). Footage is
 app-pages-only with a scripted visible cursor, plus genuine live recordings of the GRID
 pipeline streaming and a real Junie json-stream session (run 13). Six final 1920x1080
 screenshots are committed in docs/screenshots and linked from the README.
-Remaining gap: no public live URL until the owner deploys (docs/deploy.md is ready, this is
-a docs/needs-user.md item), and no human playtest yet (recorded under Design).
+The build is live at https://hack-c9-skyshot.vercel.app (deployed by the owner on 2026-12-17).
+Remaining gap: no human playtest yet (recorded under Design).
 
 ## The brief's five questions
 
@@ -79,4 +80,5 @@ a docs/needs-user.md item), and no human playtest yet (recorded under Design).
 - JetBrains: yes and visible: Junie logs with failures, IDE MCP receipts, Qodana gate in CI,
   Rider usage documented, zero credit spend on the owner's chosen model route.
 - Video: yes. 2:34 end-to-end demo plus a 47-second build story, both captioned and
-  transcript-verified, shipped on release v1.0.0.
+  transcript-verified, public on YouTube, with the AI-workflow video submitted for the
+  bonus prize.

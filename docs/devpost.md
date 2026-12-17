@@ -3,8 +3,9 @@
 ## Project name
 Sky Shot
 
-Demo video (2:34): https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/video.mp4
-AI-workflow video (0:47, vertical): https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/ai-workflow.mp4
+Live: https://hack-c9-skyshot.vercel.app
+Demo video (2:34): https://www.youtube.com/watch?v=2IKt5N1BUZM
+AI-workflow video (bonus prize entry, 0:47, vertical): https://www.youtube.com/watch?v=kw0vsXz-IPU
 
 ## Tagline (under 200 characters)
 A 60-second esports aim challenge for Cloud9 event booths: three drills, live pro benchmarks from GRID match data, a second-screen leaderboard, fully offline.
@@ -62,7 +63,7 @@ typescript, vite, canvas-2d, web-audio, indexeddb, broadcastchannel, service-wor
 playwright, vitest, junie, webstorm, rider, qodana, fireworks, grid-data, pwa
 
 ## Testing instructions for judges
-1. Open the live URL (works on desktop Chrome/Edge; mouse or trackpad).
+1. Open https://hack-c9-skyshot.vercel.app (works on desktop Chrome/Edge; mouse or trackpad).
 2. Click to play: 60 seconds, three drills, no instructions needed. Read your rank and the
    Beat-the-Pro card; tap the four chips to compare circuits.
 3. Enter three initials; watch them land on the leaderboard. Open `/board/` in a second

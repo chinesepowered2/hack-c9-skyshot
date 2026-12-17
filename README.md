@@ -5,8 +5,9 @@ esports moment. Three aim drills (Flick, Reaction, Track), one score, a nine-ran
 instant pro comparison from real GRID match data, and a live leaderboard on a second screen.
 Fans play while they queue, fully offline, with zero staff needed between players.
 
-**Demo video (2:34):** https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/video.mp4  
-**How it was built (0:47, vertical):** https://github.com/chinesepowered2/hack-c9-skyshot/releases/download/v1.0.0/ai-workflow.mp4
+**Play it live:** https://hack-c9-skyshot.vercel.app  
+**Demo video (2:34):** https://www.youtube.com/watch?v=2IKt5N1BUZM  
+**How it was built (0:47, vertical):** https://www.youtube.com/watch?v=kw0vsXz-IPU
 
 **Measured, not promised:** 500/500 consecutive simulated runs on the final build passed with
 zero console errors, minimum 59.6 fps, a flat memory profile (no measurable heap growth across

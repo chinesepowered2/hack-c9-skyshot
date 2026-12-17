@@ -12,11 +12,5 @@
 }
 
 #scene-label {
-  position: absolute;
-  left: 12px;
-  bottom: 10px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  display: none;
 }
